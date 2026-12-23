@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel · Clau Juli</title>
+<title>Panel · Clau &amp; Juli</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/estilo.css">
 <style>
@@ -45,7 +45,7 @@ nav button[aria-current=true]{color:var(--azul);background:#e3f3fb}
 
 <div id="login" hidden>
   <main style="max-width:400px;padding-top:60px">
-    <h2>Panel de Clau Juli</h2>
+    <h2>Panel de Clau &amp; Juli</h2>
     <form id="fl"><label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
       <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password" required>
       <button class="btn prin" style="margin-top:18px">Entrar</button><div class="err" id="lerr"></div></form>
@@ -53,7 +53,7 @@ nav button[aria-current=true]{color:var(--azul);background:#e3f3fb}
 </div>
 
 <div id="app" hidden>
-  <header><b>Clau Juli</b><button id="salir">Salir</button></header>
+  <header><b>Clau &amp; Juli</b><button id="salir">Salir</button></header>
   <main id="vista"></main>
   <nav id="nav">
     <button data-t="turnos"><span>📅</span>Turnos</button>
@@ -307,7 +307,7 @@ VISTAS.qr = () => {
       <button class="btn prin" id="wg" style="margin-top:12px">Guardar número</button>
       <a class="btn sec" href="/cj/wsp" target="_blank" rel="noopener" style="margin-top:10px">Probar el QR</a></div>
     <div class="card qr" style="margin-top:14px"><img src="/panel/qr-turnos.png" alt="QR de turnos"><h2 style="margin-top:8px">QR de turnos</h2>
-      <label class="check" style="text-align:left"><input type="checkbox" id="tp" ${tur?.destino === "/reservar/" ? "checked" : ""}> Llevar a la página de turnos de Clau Juli</label>
+      <label class="check" style="text-align:left"><input type="checkbox" id="tp" ${tur?.destino === "/reservar/" ? "checked" : ""}> Llevar a la página de turnos de Clau &amp; Juli</label>
       <div id="tx" ${tur?.destino === "/reservar/" ? "hidden" : ""}><label for="tl" style="text-align:left">Otro link</label><input id="tl" type="url" placeholder="https://..." value="${tur?.destino === "/reservar/" ? "" : esc(tur?.destino)}"></div>
       <button class="btn prin" id="tg" style="margin-top:12px">Guardar</button>
       <a class="btn sec" href="/cj/turnos" target="_blank" rel="noopener" style="margin-top:10px">Probar el QR</a></div>`;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clau Juli · Peluquería</title>
+<title>Clau &amp; Juli · Peluquería</title>
 <meta name="description" content="Peluquería en Potrero de los Funes, San Luis. Reservá tu turno online.">
 <link rel="stylesheet" href="/estilo.css">
 <style>
@@ -26,7 +26,7 @@ footer{background:var(--azul);color:#fff;text-align:center;padding:28px 20px;fon
 footer a{font-weight:700}
 </style></head><body>
 <header class="hero">
-  <h1 id="nombre">Clau Juli</h1>
+  <h1 id="nombre">Clau &amp; Juli</h1>
   <div class="sub" id="sub"></div>
   <p id="frase"></p>
   <div class="botones">
@@ -55,8 +55,8 @@ Promise.all([
   get("/api/collections/galeria/records?perPage=60&sort=orden"),
 ]).then(([a, s, g]) => {
   const A = a.items[0] || {};
-  $("nombre").textContent = A.nombre || "Clau Juli";
-  document.title = (A.nombre || "Clau Juli") + " · Peluquería";
+  $("nombre").textContent = A.nombre || "Clau & Juli";
+  document.title = (A.nombre || "Clau & Juli") + " · Peluquería";
   $("sub").textContent = A.subtitulo || "";
   $("frase").textContent = A.frase || "";
   $("promo").textContent = A.promo || ""; $("promo").hidden = !A.promo;

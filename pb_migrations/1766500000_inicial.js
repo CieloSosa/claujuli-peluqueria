@@ -102,7 +102,7 @@ migrate((app) => {
   // ---- Datos iniciales (del folleto) ----
   const a = new Record(ajustes);
   a.load({
-    nombre: "Clau Juli",
+    nombre: "Clau & Juli",
     subtitulo: "Peluquería · Estilismo & Belleza",
     frase: "Estilismo & Belleza en Potrero de los Funes. Reservá tu turno en un minuto desde el celular.",
     promo: "Promo: lavado + corte $15.000",
