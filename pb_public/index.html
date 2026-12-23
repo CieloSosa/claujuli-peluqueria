@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clau Juli · Peluquería</title>
+<meta name="description" content="Peluquería en Potrero de los Funes, San Luis. Reservá tu turno online.">
+<link rel="stylesheet" href="/estilo.css">
+<style>
+.hero{text-align:center;padding:52px 20px 104px;position:relative;background:linear-gradient(180deg,#e9f7fd 0%,#bfe6f6 60%,#6cc3e8 100%);overflow:hidden}
+.hero h1{font-size:2.7rem;font-weight:800;line-height:1.05}
+.hero .sub{letter-spacing:3px;text-transform:uppercase;font-size:.78rem;color:var(--medio);margin-top:8px}
+.hero p{margin:16px auto 0;max-width:430px;color:var(--medio);font-weight:500}
+.botones{display:grid;gap:12px;max-width:340px;margin:26px auto 0;position:relative;z-index:2}
+.olas{position:absolute;left:0;bottom:-1px;width:100%;height:90px}
+section{max-width:760px;margin:0 auto;padding:30px 20px}
+.promo{background:var(--azul);color:#fff;border-radius:16px;padding:16px;text-align:center;font-weight:700;font-size:1.15rem}
+.aviso{text-align:center;font-weight:700;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.serv img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.serv b{display:block;font-size:1.05rem}
+.precio{font-weight:800;margin-top:4px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.fila:last-child{border:0}
+footer{background:var(--azul);color:#fff;text-align:center;padding:28px 20px;font-size:.9rem}
+footer a{font-weight:700}
+</style></head><body>
+<header class="hero">
+  <h1 id="nombre">Clau Juli</h1>
+  <div class="sub" id="sub"></div>
+  <p id="frase"></p>
+  <div class="botones">
+    <a class="btn prin" href="/reservar/">Reservar turno</a>
+    <a class="btn sec" href="/cj/wsp">Escribir por WhatsApp</a>
+  </div>
+  <svg class="olas" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 200 0, 350 80, 550 40 S 870 0, 1000 40 L1000 90 L0 90Z" fill="#e9f7fd"/></svg>
+</header>
+<section id="secPromo"><div class="promo" id="promo"></div><div class="aviso" id="aviso"></div></section>
+<section><h2>Servicios</h2><div class="grid" id="servicios"></div></section>
+<section id="secGal" hidden><h2>Nuestros trabajos</h2><div class="gal" id="galeria"></div></section>
+<section><h2>Horarios</h2><div class="card" id="horarios"></div></section>
+<section><h2>Dónde estamos</h2><p id="direccion" style="font-weight:600;margin-bottom:12px"></p>
+  <a class="btn sec" id="mapa" target="_blank" rel="noopener" style="max-width:340px" hidden>Cómo llegar</a></section>
+<footer id="pie"></footer>
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const get = p => fetch(p).then(r => r.json());
+const img = (r, f) => `/api/files/${r.collectionId}/${r.id}/${encodeURIComponent(f)}?thumb=600x0`;
+const $ = id => document.getElementById(id);
+Promise.all([
+  get("/api/collections/ajustes/records?perPage=1"),
+  get("/api/collections/servicios/records?perPage=100&sort=orden"),
+  get("/api/collections/galeria/records?perPage=60&sort=orden"),
+]).then(([a, s, g]) => {
+  const A = a.items[0] || {};
+  $("nombre").textContent = A.nombre || "Clau Juli";
+  document.title = (A.nombre || "Clau Juli") + " · Peluquería";
+  $("sub").textContent = A.subtitulo || "";
+  $("frase").textContent = A.frase || "";
+  $("promo").textContent = A.promo || ""; $("promo").hidden = !A.promo;
+  $("aviso").textContent = A.aviso || "";
+  $("secPromo").hidden = !A.promo && !A.aviso;
+  $("servicios").innerHTML = s.items.map(x => `<div class="card serv">${x.foto ? `<img src="${img(x, x.foto)}" alt="${esc(x.nombre)}" loading="lazy">` : ""}<b>${esc(x.nombre)}</b>${x.detalle ? `<span class="muted">${esc(x.detalle)}</span>` : ""}${x.mostrar_precio && x.precio ? `<div class="precio">$${Number(x.precio).toLocaleString("es-AR")}</div>` : ""}</div>`).join("");
+  if (g.items.length) { $("secGal").hidden = false; $("galeria").innerHTML = g.items.map(x => `<img src="${img(x, x.foto)}" alt="${esc(x.titulo || "Trabajo")}" loading="lazy">`).join(""); }
+  const H = A.horarios || {};
+  const filas = [1,2,3,4,5,6,0].map(d => {
+    const r = H[d] || [];
+    return `<div class="fila"><span>${DIAS[d]}</span><b>${r.length ? r.map(x => esc(x.desde) + " a " + esc(x.hasta)).join(" y ") : "Cerrado"}</b></div>`;
+  });
+  $("horarios").innerHTML = Object.keys(H).some(k => (H[k] || []).length) ? filas.join("") : `<p>Consultanos los horarios por WhatsApp.</p>`;
+  $("direccion").textContent = A.direccion || "";
+  if (A.mapa) { $("mapa").href = A.mapa; $("mapa").hidden = false; }
+  $("pie").innerHTML = esc(A.nombre || "") + " · " + esc(A.direccion || "") +
+    (A.instagram ? `<br><a href="https://instagram.com/${encodeURIComponent(A.instagram.replace(/^@/, ""))}" target="_blank" rel="noopener">@${esc(A.instagram.replace(/^@/, ""))}</a>` : "");
+});
+}
+</script>
+</body></html>
