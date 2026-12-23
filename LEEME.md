@@ -8,7 +8,7 @@
 1. DonWeb: registro `A` `qr` → `187.77.254.175`.
 2. Repo privado en GitHub con esta carpeta `app/`.
 3. Dokploy → nueva aplicación desde ese repo, build "Dockerfile", puerto 8080,
-   dominio `qr.agenciasunsky.com` con HTTPS (Let's Encrypt),
+   dominio `qr.agenciasunsky.store` con HTTPS (Let's Encrypt),
    volumen persistente montado en `/pb/pb_data`.
 4. Primer arranque: crear el superusuario (`/_/`) y el usuario de tu mamá en la colección `users` (su Gmail).
 5. Tu mamá carga horarios en el panel → probar los dos QR con el celular → imprimir.
