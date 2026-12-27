@@ -47,6 +47,7 @@ export function Encabezado() {
             <Link to="/">Inicio</Link>
           )}
           <NavLink to="/mis-turnos">Mis turnos</NavLink>
+          <Link to="/admin" className="nav-ingresar" onClick={() => setAbierto(false)}>Ingresar</Link>
           <Link to="/reservar" className="btn btn-principal btn-chico">Reservar turno</Link>
         </nav>
         <button className="hamburguesa" onClick={() => setAbierto((a) => !a)} aria-label="Menú"><Icono n={abierto ? "x" : "menu"} t={24} /></button>
