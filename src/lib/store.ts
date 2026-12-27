@@ -173,8 +173,9 @@ export async function buscarTurnos(consulta: string): Promise<Turno[]> {
 /** Cancelación hecha por la clienta desde "Mis turnos". */
 export async function cancelarComoCliente(codigo: string, turnoId: string) {
   if (supabase) {
-    const { error } = await supabase.rpc("cancelar_turno_cliente", { p_codigo: codigo });
+    const { data, error } = await supabase.rpc("cancelar_turno_cliente", { p_codigo: codigo });
     if (error) throw new Error(error.message);
+    if (typeof data === "string" && data) throw new Error(data);
     void refrescarDatos();
     return;
   }

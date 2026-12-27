@@ -33,7 +33,7 @@ export default function MisTurnos() {
       <div className="contenedor angosto">
         <Link to="/" className="volver"><Icono n="volver" t={16} /> Volver al inicio</Link>
         <h1 className="titulo-pagina">Mis turnos</h1>
-        <p className="texto-grande">Ingresá tu código de reserva (por ejemplo <b>CJ-7K3Q</b>) o el teléfono con el que reservaste.</p>
+        <p className="texto-grande">Ingresá tu código de reserva (por ejemplo <b>CJ-7K3Q9M</b>) o el teléfono con el que reservaste.</p>
         <form className="buscador" onSubmit={(e) => { e.preventDefault(); setBuscado(consulta); }}>
           <Icono n="buscar" />
           <input value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="Código o teléfono" aria-label="Código o teléfono" />
