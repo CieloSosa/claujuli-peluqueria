@@ -18,6 +18,19 @@ function useAparecer() {
 export default function Inicio() {
   useConfig();
   useAparecer();
+  // El botón fijo solo aparece después de la portada (que ya tiene el suyo) y se esconde en Contacto
+  const [flotante, setFlotante] = useState(false);
+  useEffect(() => {
+    const hero = document.querySelector(".hero"), contacto = document.getElementById("contacto");
+    if (!hero) return;
+    let pasoHero = false, enContacto = false;
+    const act = () => setFlotante(pasoHero && !enContacto);
+    const ioH = new IntersectionObserver(([e]) => { pasoHero = !e.isIntersecting; act(); });
+    ioH.observe(hero);
+    const ioC = new IntersectionObserver(([e]) => { enContacto = e.isIntersecting; act(); }, { threshold: 0.25 });
+    if (contacto) ioC.observe(contacto);
+    return () => { ioH.disconnect(); ioC.disconnect(); };
+  }, []);
   const [cat, setCat] = useState("Todos");
   const activos = SERVICIOS.filter((s) => s.activo);
   const CATEGORIAS = useMemo(() => ["Todos", ...Array.from(new Set(activos.map((s) => s.categoria)))], [activos]);
@@ -35,7 +48,7 @@ export default function Inicio() {
           <p className="hero-texto">Reservá online en menos de un minuto: elegí el servicio, quién te atiende y el horario que te queda cómodo.</p>
           <div className="hero-botones">
             <Link to="/reservar" className="btn btn-principal btn-grande">Reservar turno <Icono n="flecha" /></Link>
-            <a href="#servicios" className="btn btn-vidrio btn-grande" onClick={(e) => { e.preventDefault(); document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" }); }}>Ver servicios</a>
+            <a href="#servicios" className="hero-enlace" onClick={(e) => { e.preventDefault(); document.getElementById("servicios")?.scrollIntoView({ behavior: "smooth" }); }}>Ver servicios y precios ↓</a>
           </div>
           <div className="hero-datos">
             {NEGOCIO.avisoSinTurno && <div><b><Icono n="check" t={26} /></b><span>{NEGOCIO.avisoSinTurno}</span></div>}
@@ -70,7 +83,7 @@ export default function Inicio() {
                     {s.duracion > 0 ? <span className="duracion"><Icono n="reloj" t={15} /> {duracionTexto(s.duracion)}</span> : <span />}
                     <span className="monto">{precio(s.precio)}</span>
                   </div>
-                  <Link to={`/reservar?servicio=${s.id}`} className="btn btn-linea btn-bloque">Reservar este servicio</Link>
+                  <Link to={`/reservar?servicio=${s.id}`} className="enlace enlace-servicio">Reservar este servicio <Icono n="flecha" t={15} /></Link>
                 </div>
               </article>
             ))}
@@ -164,7 +177,7 @@ export default function Inicio() {
       </section>
 
       {/* Botón fijo para celular */}
-      <Link to="/reservar" className="reservar-flotante"><Icono n="calendario" /> Reservar</Link>
+      <Link to="/reservar" className={`reservar-flotante ${flotante ? "ver" : ""}`}><Icono n="calendario" /> Reservar turno</Link>
     </main>
   );
 }
