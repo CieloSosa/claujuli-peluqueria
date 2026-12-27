@@ -6,11 +6,14 @@
  */
 const TOKEN = "CAMBIAR_POR_UN_TOKEN_LARGO_Y_SECRETO"; // el mismo valor va en la tabla ajustes_privados (columna token)
 
+// El destinatario queda fijo acá: aunque alguien consiga el token, no puede mandar mails a otras direcciones.
+const PARA = "CAMBIAR_POR_EL_MAIL_DE_LA_PELUQUERIA"; // el Gmail que recibe los avisos
+
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (d.token !== TOKEN) return salida("token inválido");
-    const para = d.para || Session.getActiveUser().getEmail();
+    const para = PARA;
     MailApp.sendEmail({
       to: para,
       subject: d.asunto || "Turno nuevo",
