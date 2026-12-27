@@ -483,5 +483,11 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
 .metodos-pago label.sel { border-color: var(--mar); background: var(--espuma); }
 .metodos-pago small { color: var(--suave); }
 
-.nav .nav-ingresar { opacity: .85; font-weight: 600; }
-.nav .nav-ingresar:hover { opacity: 1; }
+/* Acceso del personal: discreto, sin texto en pantallas grandes para no confundir a las clientas */
+.nav .nav-acceso { display: inline-flex; align-items: center; gap: 6px; opacity: .35; padding: 6px; margin-left: -14px; }
+.nav .nav-acceso span { display: none; }
+.nav .nav-acceso:hover { opacity: .9; }
+@media (max-width: 900px) {
+  .nav > a.nav-acceso { justify-content: center; margin: 10px 0 0; padding: 8px; border-bottom: 0; font-size: .8rem; opacity: .5; color: var(--suave) !important; }
+  .nav .nav-acceso span { display: inline; }
+}
