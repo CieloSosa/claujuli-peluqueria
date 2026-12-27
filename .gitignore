@@ -1,2 +1,9 @@
-pb_data/
-pocketbase
+node_modules
+dist
+.DS_Store
+*.log
+.claude/
+.env
+.env.local
+*.zip
+tsconfig.tsbuildinfo
