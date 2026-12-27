@@ -54,6 +54,8 @@ async function crear(turnoId: string, volver: string) {
       notification_url: `${FN}?source=mp`,
       back_urls: { success: volverA(""), pending: volverA(""), failure: volverA("&pago=fallo") },
       auto_return: "approved",
+      // Una sola cuota y sin pagos en efectivo (tardan días y el turno vence a los 15 minutos).
+      payment_methods: { installments: 1, excluded_payment_types: [{ id: "ticket" }, { id: "atm" }] },
       expires: true,
       expiration_date_to: new Date(t.expira_en).toISOString(),
       statement_descriptor: "CLAU Y JULI",
