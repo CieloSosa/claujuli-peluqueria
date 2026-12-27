@@ -477,3 +477,8 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
 .aviso-sena { background: var(--espuma); border: 1px solid var(--cielo-2); border-radius: 12px; padding: 12px 14px; margin: 4px 0 14px; font-size: 15px; }
 .estado-pendiente_pago { background: #fff4d6; color: #7a5b00; }
 .cal-turno.est-pendiente_pago { opacity: .6; border-style: dashed; }
+
+.metodos-pago { display: grid; gap: 8px; margin: 10px 0 2px; }
+.metodos-pago label { display: grid; gap: 2px; border: 1.5px solid var(--linea); border-radius: 12px; padding: 10px 12px; background: #fff; cursor: pointer; }
+.metodos-pago label.sel { border-color: var(--mar); background: var(--espuma); }
+.metodos-pago small { color: var(--suave); }

@@ -58,6 +58,8 @@ const aTurno = (r: any): Turno => ({
   id: r.id, codigo: r.codigo ?? "", servicioId: r.servicio_id ?? "", profesionalId: r.profesional_id, fecha: r.fecha, inicio: r.inicio, fin: r.fin,
   cliente: r.cliente ?? { nombre: "", telefono: "" }, estado: r.estado, origen: r.origen ?? "web", creadoEn: r.creado_en ?? "",
   senaPagada: r.pago?.aprobado_en ? Number(r.pago.monto) : undefined,
+  metodoPago: r.pago?.metodo === "transferencia" ? "transferencia" : undefined,
+  comprobante: r.pago?.comprobante ?? undefined,
 });
 
 const vencido = (r: { estado: string; expira_en?: string | null }) => r.estado === "pendiente_pago" && !!r.expira_en && new Date(r.expira_en) < new Date();
@@ -255,9 +257,43 @@ export async function iniciarPago(turnoId: string): Promise<string> {
   return d.url as string;
 }
 
-export interface EstadoPublico { id: string; codigo: string; servicio_id: string; profesional_id: string; fecha: string; inicio: string; fin: string; nombre: string; estado: string; monto?: string }
+export interface EstadoPublico { comprobante?: boolean; metodo?: string; expira_en?: string; id: string; codigo: string; servicio_id: string; profesional_id: string; fecha: string; inicio: string; fin: string; nombre: string; estado: string; monto?: string }
 export async function estadoTurno(id: string): Promise<EstadoPublico | null> {
   if (!supabase) return null;
   const { data } = await supabase.rpc("estado_turno", { p_id: id });
   return (data as EstadoPublico) ?? null;
+}
+
+/** La clienta elige pagar la seña por transferencia: el horario se guarda 60 minutos y se avisa a la peluquería. */
+export async function elegirTransferencia(turnoId: string): Promise<void> {
+  if (!supabase) throw new ErrorReserva("No disponible.");
+  const { error } = await supabase.rpc("elegir_transferencia", { p_id: turnoId });
+  if (error) throw new ErrorReserva(error.message);
+}
+
+/** La peluquería confirma que llegó la transferencia de la seña. */
+export function confirmarSenaRecibida(turnoId: string, monto: number) {
+  if (!supabase) return;
+  guardar({ ...datos, turnos: datos.turnos.map((t) => (t.id === turnoId ? { ...t, estado: "confirmado", senaPagada: monto } : t)) });
+  void supabase.from("turnos").update({ estado: "confirmado", expira_en: null, pago: { metodo: "transferencia", monto, aprobado_en: new Date().toISOString() } }).eq("id", turnoId)
+    .then(({ error }) => { if (error) { estadoDatos.error = "No se pudo confirmar: " + error.message; void refrescarDatos(); } });
+}
+
+/** La clienta sube la foto o el PDF del comprobante de la transferencia. */
+export async function subirComprobante(turnoId: string, archivo: File): Promise<void> {
+  if (!supabase) throw new ErrorReserva("No disponible.");
+  if (archivo.size > 6 * 1024 * 1024) throw new ErrorReserva("El archivo es muy pesado (máximo 6 MB).");
+  const ext = archivo.type === "application/pdf" ? "pdf" : archivo.type === "image/png" ? "png" : archivo.type === "image/webp" ? "webp" : "jpg";
+  if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(archivo.type)) throw new ErrorReserva("Subí una foto (JPG, PNG) o un PDF.");
+  const ruta = `${turnoId}/${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from("comprobantes").upload(ruta, archivo, { contentType: archivo.type });
+  if (error) throw new ErrorReserva("No se pudo subir el archivo. Probá de nuevo.");
+  const { error: e2 } = await supabase.rpc("registrar_comprobante", { p_id: turnoId, p_path: ruta });
+  if (e2) throw new ErrorReserva(e2.message);
+}
+
+/** Link temporal (5 min) para ver un comprobante: solo la peluquería. */
+export async function linkComprobante(ruta: string): Promise<string | null> {
+  const { data } = (await supabase?.storage.from("comprobantes").createSignedUrl(ruta, 300)) ?? { data: null };
+  return data?.signedUrl ?? null;
 }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { PROFESIONALES, SERVICIOS, profesionalPorId, servicioPorId, useConfig } from "../../lib/config";
+import { NEGOCIO, PROFESIONALES, SERVICIOS, profesionalPorId, servicioPorId, useConfig } from "../../lib/config";
 import { horariosLibres, minutosLaborables } from "../../lib/disponibilidad";
 import { aMin, diaSemana, fechaLarga, hoyISO, minutosAhora, precio, sumarDias } from "../../lib/fechas";
-import { bloquear, cambiarEstado, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
+import { bloquear, cambiarEstado, confirmarSenaRecibida, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
 import type { EstadoTurno, Turno } from "../../lib/tipos";
 import Icono from "../../components/Icono";
 
@@ -125,7 +125,9 @@ function FichaTurno({ turno, onCerrar }: { turno: Turno; onCerrar: () => void })
         </dl>
         <a className="btn btn-linea btn-bloque" href={`https://wa.me/549${tel}?text=${encodeURIComponent(recordatorio)}`} target="_blank" rel="noopener"><Icono n="whatsapp" /> Enviar recordatorio por WhatsApp</a>
         <div className="ficha-acciones">
-          {turno.estado !== "atendido" && <button className="btn btn-principal" onClick={() => cambiarEstado(turno.id, "atendido")}><Icono n="check" /> Atendido</button>}
+          {turno.comprobante && <button className="btn btn-linea" onClick={async () => { const u = await linkComprobante(turno.comprobante!); if (u) window.open(u, "_blank", "noopener"); else alert("No se pudo abrir el comprobante."); }}>Ver comprobante</button>}
+          {turno.estado === "pendiente_pago" && <button className="btn btn-principal" onClick={() => confirmarSenaRecibida(turno.id, NEGOCIO.sena?.monto ?? 0)}><Icono n="check" /> Seña recibida</button>}
+          {turno.estado !== "atendido" && turno.estado !== "pendiente_pago" && <button className="btn btn-principal" onClick={() => cambiarEstado(turno.id, "atendido")}><Icono n="check" /> Atendido</button>}
           {turno.estado !== "ausente" && turno.estado !== "cancelado" && <button className="btn btn-linea" onClick={() => cambiarEstado(turno.id, "ausente")}>Ausente</button>}
           {turno.estado !== "cancelado" && <button className="btn btn-peligro" onClick={() => cambiarEstado(turno.id, "cancelado")}>Cancelar</button>}
           {turno.estado !== "confirmado" && <button className="btn btn-linea" onClick={() => cambiarEstado(turno.id, "confirmado")}>Volver a confirmado</button>}

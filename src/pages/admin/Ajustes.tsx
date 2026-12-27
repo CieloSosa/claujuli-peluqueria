@@ -337,6 +337,7 @@ export function AvisosAdmin() {
 
 function SenaAdmin({ n, set }: { n: Negocio; set: (c: Partial<Negocio>) => void }) {
   const sena = n.sena ?? { activa: false, monto: 10000 };
+  const cambiar = (c: Partial<NonNullable<Negocio["sena"]>>) => set({ sena: { ...sena, ...c } });
   const [mp, setMp] = useState<boolean | null>(null);
   useEffect(() => {
     const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -344,12 +345,23 @@ function SenaAdmin({ n, set }: { n: Negocio; set: (c: Partial<Negocio>) => void 
     fetch(`${base}/functions/v1/pago`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "estado" }) })
       .then((r) => r.json()).then((d) => setMp(!!d.configurado)).catch(() => setMp(false));
   }, []);
+  const usaMP = sena.mp !== false, usaTransf = sena.transferencia !== false;
+  const sinMetodo = !(usaMP && mp) && !(usaTransf && !!sena.alias);
   return (
-    <div className="tarjeta-admin"><h3>Seña con Mercado Pago</h3>
-      <p className="ayuda">Mercado Pago: {mp === null ? "verificando…" : mp ? "conectado ✓" : "NO conectado (falta cargar el token en Supabase)."}</p>
-      <label className="interruptor" style={{ margin: "10px 0" }}><input type="checkbox" checked={sena.activa} disabled={!mp && !sena.activa} onChange={(e) => set({ sena: { ...sena, activa: e.target.checked } })} /> Pedir seña para reservar online (obligatoria)</label>
-      <label className="campo"><span>Monto de la seña ($)</span><input type="number" min={1000} step={500} value={sena.monto} onChange={(e) => set({ sena: { ...sena, monto: Math.max(0, Number(e.target.value)) } })} /></label>
-      <p className="ayuda">La clienta tiene 15 minutos para pagar; si no, el horario se libera solo. Los turnos que cargás vos en la agenda no piden seña.</p>
+    <div className="tarjeta-admin"><h3>Seña para reservar</h3>
+      <label className="interruptor" style={{ margin: "6px 0 10px" }}><input type="checkbox" checked={sena.activa} disabled={sinMetodo && !sena.activa} onChange={(e) => cambiar({ activa: e.target.checked })} /> Pedir seña para reservar online (obligatoria)</label>
+      {sinMetodo && <p className="ayuda">Para activarla, conectá Mercado Pago o cargá el alias de transferencia.</p>}
+      <label className="campo"><span>Monto de la seña ($)</span><input type="number" min={1000} step={500} value={sena.monto} onChange={(e) => cambiar({ monto: Math.max(0, Number(e.target.value)) })} /></label>
+      <h4 style={{ margin: "16px 0 6px" }}>Mercado Pago (automático, con comisión)</h4>
+      <p className="ayuda">Estado: {mp === null ? "verificando…" : mp ? "conectado ✓" : "NO conectado (falta cargar el token en Supabase)."}</p>
+      <label className="interruptor"><input type="checkbox" checked={usaMP} onChange={(e) => cambiar({ mp: e.target.checked })} /> Ofrecer pago con Mercado Pago (tarjeta o dinero en cuenta)</label>
+      <h4 style={{ margin: "16px 0 6px" }}>Transferencia (sin comisión, la confirmás vos)</h4>
+      <label className="interruptor"><input type="checkbox" checked={usaTransf} onChange={(e) => cambiar({ transferencia: e.target.checked })} /> Ofrecer transferencia</label>
+      <div className="fila-2" style={{ marginTop: 8 }}>
+        <label className="campo"><span>Alias o CBU/CVU</span><input value={sena.alias ?? ""} placeholder="claudia.peluqueria" onChange={(e) => cambiar({ alias: e.target.value.trim() })} /></label>
+        <label className="campo"><span>Titular (opcional)</span><input value={sena.titular ?? ""} placeholder="Claudia …" onChange={(e) => cambiar({ titular: e.target.value })} /></label>
+      </div>
+      <p className="ayuda">Si usás el alias de tu cuenta de Mercado Pago, la transferencia llega al instante y sin comisión. Cuando llega, en la agenda tocás “Seña recibida”. Con Mercado Pago la clienta tiene 15 minutos; con transferencia, 60.</p>
     </div>
   );
 }

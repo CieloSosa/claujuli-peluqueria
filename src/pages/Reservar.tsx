@@ -4,7 +4,7 @@ import { NEGOCIO, SERVICIOS, getConfig, profesionalPorId, profesionalesReservabl
 import { linkAvisoWhatsApp } from "../lib/avisos";
 import { horariosCualquiera, horariosLibres } from "../lib/disponibilidad";
 import { duracionTexto, fechaCorta, fechaLarga, hoyISO, mesCorto, nombreDiaCorto, precio, sumarDias, desdeISO } from "../lib/fechas";
-import { contexto, ErrorReserva, iniciarPago, reservar, useDatos } from "../lib/store";
+import { contexto, elegirTransferencia, ErrorReserva, iniciarPago, reservar, useDatos } from "../lib/store";
 import { descargarICS, linkGoogleCalendar } from "../lib/calendario";
 import type { Turno } from "../lib/tipos";
 import Icono from "../components/Icono";
@@ -75,6 +75,9 @@ export default function Reservar() {
   const [enviando, setEnviando] = useState(false);
   const [pendiente, setPendiente] = useState<Turno | null>(null);
   const sena = NEGOCIO.sena?.activa && NEGOCIO.sena.monto > 0 ? NEGOCIO.sena.monto : 0;
+  const permiteMP = NEGOCIO.sena?.mp !== false;
+  const permiteTransf = NEGOCIO.sena?.transferencia !== false && !!NEGOCIO.sena?.alias;
+  const [metodo, setMetodo] = useState<"mp" | "transf">(NEGOCIO.sena?.mp !== false ? "mp" : "transf");
   const confirmar = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!validar() || !servicio || !hora || enviando) return;
@@ -84,6 +87,11 @@ export default function Reservar() {
       reservado = reservado ?? await reservar({ servicioId: servicio.id, profesionalId: hora.profesionalId, fecha, inicio: hora.hora, cliente });
       if (reservado.estado === "pendiente_pago") {
         setPendiente(reservado);
+        if (metodo === "transf" && permiteTransf) {
+          await elegirTransferencia(reservado.id);
+          window.location.hash = `#/turno-listo?id=${reservado.id}&pago=transferencia`;
+          return;
+        }
         window.location.href = await iniciarPago(reservado.id); // va a Mercado Pago; al volver confirma el turno
         return;
       }
@@ -206,8 +214,12 @@ export default function Reservar() {
                 <textarea value={cliente.notas} onChange={(e) => setCliente({ ...cliente, notas: e.target.value })} rows={3} placeholder="Ej: tengo el pelo largo, quiero mantener el largo…" />
               </Campo>
               <p className="ayuda"><Icono n="candado" t={15} /> Usamos tus datos solo para confirmar y recordarte el turno.</p>
-              {sena > 0 && <p className="aviso-sena"><b>Seña de {precio(sena)}</b> para asegurar tu turno: se paga ahora con Mercado Pago y se descuenta del total. Tenés 15 minutos para completarla.</p>}
-              <button className="btn btn-principal btn-grande btn-bloque" type="submit" disabled={enviando}>{enviando ? "Un momento…" : sena > 0 ? `Pagar seña de ${precio(sena)}` : "Confirmar turno"}</button>
+              {sena > 0 && (<div className="aviso-sena"><p><b>Seña de {precio(sena)}</b> para asegurar tu turno. Se descuenta del total.</p>
+                {permiteMP && permiteTransf && (<div className="metodos-pago">
+                  <label className={metodo === "mp" ? "sel" : ""}><input type="radio" name="metodo" checked={metodo === "mp"} onChange={() => setMetodo("mp")} /> <b>Mercado Pago</b><small>Tarjeta o dinero en cuenta. Se confirma al instante.</small></label>
+                  <label className={metodo === "transf" ? "sel" : ""}><input type="radio" name="metodo" checked={metodo === "transf"} onChange={() => setMetodo("transf")} /> <b>Transferencia</b><small>Sin costo. Te confirmamos cuando la recibimos.</small></label>
+                </div>)}</div>)}
+              <button className="btn btn-principal btn-grande btn-bloque" type="submit" disabled={enviando}>{enviando ? "Un momento…" : sena > 0 ? (metodo === "transf" && permiteTransf ? `Reservar y ver datos para transferir` : `Pagar seña de ${precio(sena)}`) : "Confirmar turno"}</button>
             </form>
           )}
 
@@ -230,7 +242,7 @@ export default function Reservar() {
           </dl>
           <div className="resumen-total"><span>Total</span><b>{servicio ? precio(servicio.precio) : "—"}</b></div>
           {sena > 0 && <div className="resumen-total"><span>Seña ahora</span><b>{precio(sena)}</b></div>}
-          <p className="ayuda">{sena > 0 ? "La seña se descuenta del total y se paga con Mercado Pago. " : ""}Podés cancelar hasta 24 h antes.</p>
+          <p className="ayuda">{sena > 0 ? "La seña se descuenta del total. " : ""}Podés cancelar hasta 24 h antes.</p>
         </aside>
       </div>
     </main>

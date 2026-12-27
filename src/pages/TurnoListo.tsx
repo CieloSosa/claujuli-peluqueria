@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { NEGOCIO } from "../lib/config";
-import { estadoTurno, iniciarPago, type EstadoPublico } from "../lib/store";
+import { NEGOCIO, profesionalPorId, servicioPorId } from "../lib/config";
+import { fechaLarga, precio } from "../lib/fechas";
+import { estadoTurno, iniciarPago, subirComprobante, type EstadoPublico } from "../lib/store";
 import { Confirmacion } from "./Reservar";
 import type { Turno } from "../lib/tipos";
 
@@ -13,6 +14,12 @@ export default function TurnoListo() {
   const [t, setT] = useState<EstadoPublico | null | undefined>(undefined);
   const [intentos, setIntentos] = useState(0);
   const [error, setError] = useState("");
+  const [subiendo, setSubiendo] = useState(false);
+  const subir = async (f: File | undefined) => {
+    if (!f) return;
+    setSubiendo(true); setError("");
+    try { await subirComprobante(id, f); setIntentos((n) => n + 1); } catch (e) { setError(e instanceof Error ? e.message : "No se pudo subir."); } finally { setSubiendo(false); }
+  };
 
   useEffect(() => {
     let vivo = true;
@@ -20,7 +27,7 @@ export default function TurnoListo() {
       const e = id ? await estadoTurno(id) : null;
       if (!vivo) return;
       setT(e);
-      if (e?.estado === "pendiente_pago" && !fallo) setTimeout(() => setIntentos((n) => n + 1), 3000);
+      if (e?.estado === "pendiente_pago" && !fallo) setTimeout(() => setIntentos((n) => n + 1), e.metodo === "transferencia" ? 10000 : 3000);
     };
     void tick();
     return () => { vivo = false; };
@@ -35,10 +42,22 @@ export default function TurnoListo() {
       cliente: { nombre: t.nombre, telefono: "" }, estado: "confirmado", origen: "web", creadoEn: "" };
     return <Confirmacion turno={turno} />;
   }
-  const pasaron = intentos >= 30; // ~90 s sin novedades
+  const esTransf = t.metodo === "transferencia";
+  const pasaron = intentos >= 30 && !esTransf; // ~90 s sin novedades
   return (
     <main className="pagina-reserva"><div className="contenedor confirmacion">
-      {t.estado === "pendiente_pago" ? (<>
+      {t.estado === "pendiente_pago" && esTransf ? (<>
+        <h1>Reservamos tu horario</h1>
+        <p className="texto-grande">{servicioPorId(t.servicio_id)?.nombre} con {profesionalPorId(t.profesional_id)?.nombre} · {fechaLarga(t.fecha)} a las {t.inicio} h</p>
+        <div className="ticket"><div className="ticket-codigo"><small>Transferí {precio(Number(t.monto ?? NEGOCIO.sena?.monto ?? 0))} a</small><b>{NEGOCIO.sena?.alias}</b></div>
+          <dl>{NEGOCIO.sena?.titular && <div><dt>Titular</dt><dd>{NEGOCIO.sena.titular}</dd></div>}
+            <div><dt>En el concepto poné</dt><dd>{t.codigo}</dd></div>
+            <div><dt>Tenés tiempo hasta</dt><dd>{t.expira_en ? new Date(t.expira_en).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "—"} h</dd></div></dl></div>
+        {t.comprobante ? <p className="aviso-sena"><b>Recibimos tu comprobante.</b> Lo estamos revisando y apenas veamos la transferencia confirmamos tu turno. Esta página se actualiza sola.</p> : (<div className="aviso-sena"><p><b>Cuando transfieras, subí el comprobante</b> (foto o PDF) para que lo revisemos más rápido.</p>
+          <label className="btn btn-principal" style={{ cursor: "pointer", width: "fit-content" }}>{subiendo ? "Subiendo…" : "Subir comprobante"}<input type="file" accept="image/*,application/pdf" hidden disabled={subiendo} onChange={(e) => void subir(e.target.files?.[0])} /></label></div>)}
+        {error && <p className="error">{error}</p>}
+        {NEGOCIO.whatsapp && <a className="btn btn-linea" target="_blank" rel="noopener" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña. Código ${t.codigo}.`)}`}>Mandar comprobante por WhatsApp</a>}
+      </>) : t.estado === "pendiente_pago" ? (<>
         <h1>{fallo ? "El pago no se completó" : pasaron ? "Todavía no vemos el pago" : "Estamos confirmando tu pago…"}</h1>
         <p className="texto-grande">{fallo ? "Tu horario sigue reservado unos minutos. Podés intentar de nuevo." : pasaron ? "Si ya pagaste, en unos minutos te llega la confirmación. Si no, podés intentar de nuevo mientras el horario siga reservado." : "No cierres esta página, tarda unos segundos."}</p>
         {(fallo || pasaron) && <button className="btn btn-principal" onClick={reintentar}>Pagar la seña</button>}

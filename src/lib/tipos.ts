@@ -50,7 +50,9 @@ export interface Turno {
   estado: EstadoTurno;
   origen: "web" | "local";
   creadoEn: string; // ISO
-  senaPagada?: number; // pesos, si pagó la seña por Mercado Pago
+  senaPagada?: number; // pesos, si ya se confirmó la seña
+  metodoPago?: "mercadopago" | "transferencia";
+  comprobante?: string; // ruta del archivo subido por la clienta
 }
 
 export interface Bloqueo {
@@ -84,7 +86,7 @@ export interface Negocio {
   anticipacionMin: number;
   diasReserva: number;
   /** Seña obligatoria para reservar online (Mercado Pago). */
-  sena?: { activa: boolean; monto: number };
+  sena?: { activa: boolean; monto: number; mp?: boolean; transferencia?: boolean; alias?: string; titular?: string };
   fotos: { hero: string; nosotros: string; galeria: string[] };
 }
 
