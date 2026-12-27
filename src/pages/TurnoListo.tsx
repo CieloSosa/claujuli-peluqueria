@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { NEGOCIO, profesionalPorId, servicioPorId } from "../lib/config";
 import { fechaLarga, precio } from "../lib/fechas";
-import { estadoTurno, iniciarPago, subirComprobante, type EstadoPublico } from "../lib/store";
+import { estadoTurno, iniciarPago, type EstadoPublico } from "../lib/store";
+import Icono from "../components/Icono";
 import { Confirmacion } from "./Reservar";
 import type { Turno } from "../lib/tipos";
 
@@ -14,14 +15,8 @@ export default function TurnoListo() {
   const [t, setT] = useState<EstadoPublico | null | undefined>(undefined);
   const [intentos, setIntentos] = useState(0);
   const [error, setError] = useState("");
-  const [subiendo, setSubiendo] = useState(false);
   const [copiado, setCopiado] = useState("");
   const copiar = (cual: string, texto: string) => { void navigator.clipboard?.writeText(texto).then(() => { setCopiado(cual); setTimeout(() => setCopiado(""), 2000); }).catch(() => undefined); };
-  const subir = async (f: File | undefined) => {
-    if (!f) return;
-    setSubiendo(true); setError("");
-    try { await subirComprobante(id, f); setIntentos((n) => n + 1); } catch (e) { setError(e instanceof Error ? e.message : "No se pudo subir."); } finally { setSubiendo(false); }
-  };
 
   useEffect(() => {
     let vivo = true;
@@ -65,12 +60,15 @@ export default function TurnoListo() {
           </div>
           <p className="transf-chico">Tu horario queda guardado hasta las <b>{t.expira_en ? new Date(t.expira_en).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }) : "—"} h</b>.</p>
         </div>
-        {t.comprobante ? <p className="aviso-sena"><b>Recibimos tu comprobante.</b> Lo estamos revisando y apenas veamos la transferencia confirmamos tu turno. Esta página se actualiza sola.</p> : (<div className="transf-caja">
-          <p className="transf-paso"><b>3.</b> Subí el comprobante (foto o PDF):</p>
-          <label className="btn btn-principal btn-bloque" style={{ cursor: "pointer" }}>{subiendo ? "Subiendo…" : "Subir comprobante"}<input type="file" accept="image/*,application/pdf" hidden disabled={subiendo} onChange={(e) => void subir(e.target.files?.[0])} /></label>
-        </div>)}
-        {error && <p className="error">{error}</p>}
-        {NEGOCIO.whatsapp && <a className="transf-wsp" target="_blank" rel="noopener" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña. Código ${t.codigo}.`)}`}>¿Preferís mandarlo por WhatsApp?</a>}
+        <div className="transf-caja">
+          <p className="transf-paso"><b>3.</b> Mandá el comprobante por WhatsApp:</p>
+          {NEGOCIO.whatsapp ? (<>
+            <a className="btn btn-principal btn-bloque" target="_blank" rel="noopener"
+              href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña (${precio(Number(t.monto ?? NEGOCIO.sena?.monto ?? 0))}). Turno ${t.codigo} · ${servicioPorId(t.servicio_id)?.nombre ?? ""} · ${fechaLarga(t.fecha)} ${t.inicio} h · a nombre de ${t.nombre}. Te adjunto el comprobante.`)}`}>
+              <Icono n="whatsapp" /> Enviar comprobante por WhatsApp</a>
+            <p className="transf-chico">Se abre WhatsApp con el mensaje listo: solo adjuntá la captura o el PDF del comprobante. Sin comprobante no podemos confirmar tu turno.</p>
+          </>) : <p className="error">Falta cargar el WhatsApp del local. Llamanos para confirmar tu turno.</p>}
+        </div>
       </>) : t.estado === "pendiente_pago" ? (<>
         <h1>{fallo ? "El pago no se completó" : pasaron ? "Todavía no vemos el pago" : "Estamos confirmando tu pago…"}</h1>
         <p className="texto-grande">{fallo ? "Tu horario sigue reservado unos minutos. Podés intentar de nuevo." : pasaron ? "Si ya pagaste, en unos minutos te llega la confirmación. Si no, podés intentar de nuevo mientras el horario siga reservado." : "No cierres esta página, tarda unos segundos."}</p>
