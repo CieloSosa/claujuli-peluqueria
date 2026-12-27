@@ -15,6 +15,8 @@ export default function TurnoListo() {
   const [intentos, setIntentos] = useState(0);
   const [error, setError] = useState("");
   const [subiendo, setSubiendo] = useState(false);
+  const [copiado, setCopiado] = useState("");
+  const copiar = (cual: string, texto: string) => { void navigator.clipboard?.writeText(texto).then(() => { setCopiado(cual); setTimeout(() => setCopiado(""), 2000); }).catch(() => undefined); };
   const subir = async (f: File | undefined) => {
     if (!f) return;
     setSubiendo(true); setError("");
@@ -47,16 +49,28 @@ export default function TurnoListo() {
   return (
     <main className="pagina-reserva"><div className="contenedor confirmacion">
       {t.estado === "pendiente_pago" && esTransf ? (<>
-        <h1>Reservamos tu horario</h1>
-        <p className="texto-grande">{servicioPorId(t.servicio_id)?.nombre} con {profesionalPorId(t.profesional_id)?.nombre} · {fechaLarga(t.fecha)} a las {t.inicio} h</p>
-        <div className="ticket"><div className="ticket-codigo"><small>Transferí {precio(Number(t.monto ?? NEGOCIO.sena?.monto ?? 0))} a</small><b>{NEGOCIO.sena?.alias}</b></div>
-          <dl>{NEGOCIO.sena?.titular && <div><dt>Titular</dt><dd>{NEGOCIO.sena.titular}</dd></div>}
-            <div><dt>En el concepto poné</dt><dd>{t.codigo}</dd></div>
-            <div><dt>Tenés tiempo hasta</dt><dd>{t.expira_en ? new Date(t.expira_en).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "—"} h</dd></div></dl></div>
-        {t.comprobante ? <p className="aviso-sena"><b>Recibimos tu comprobante.</b> Lo estamos revisando y apenas veamos la transferencia confirmamos tu turno. Esta página se actualiza sola.</p> : (<div className="aviso-sena"><p><b>Cuando transfieras, subí el comprobante</b> (foto o PDF) para que lo revisemos más rápido.</p>
-          <label className="btn btn-principal" style={{ cursor: "pointer", width: "fit-content" }}>{subiendo ? "Subiendo…" : "Subir comprobante"}<input type="file" accept="image/*,application/pdf" hidden disabled={subiendo} onChange={(e) => void subir(e.target.files?.[0])} /></label></div>)}
+        <h1 className="transf-titulo">Reservamos tu horario</h1>
+        <p className="transf-sub">{servicioPorId(t.servicio_id)?.nombre} con {profesionalPorId(t.profesional_id)?.nombre}<br />{fechaLarga(t.fecha)} · {t.inicio} h</p>
+        <div className="transf-caja">
+          <p className="transf-paso"><b>1.</b> Transferí <b>{precio(Number(t.monto ?? NEGOCIO.sena?.monto ?? 0))}</b> a este alias:</p>
+          <div className="transf-dato">
+            <span className="transf-alias">{NEGOCIO.sena?.alias}</span>
+            <button type="button" className="btn btn-linea btn-chico" onClick={() => copiar("alias", NEGOCIO.sena?.alias ?? "")}>{copiado === "alias" ? "Copiado ✓" : "Copiar"}</button>
+          </div>
+          {NEGOCIO.sena?.titular && <p className="transf-chico">Titular: {NEGOCIO.sena.titular}</p>}
+          <p className="transf-paso"><b>2.</b> En el concepto poné este código:</p>
+          <div className="transf-dato">
+            <span className="transf-codigo">{t.codigo}</span>
+            <button type="button" className="btn btn-linea btn-chico" onClick={() => copiar("codigo", t.codigo)}>{copiado === "codigo" ? "Copiado ✓" : "Copiar"}</button>
+          </div>
+          <p className="transf-chico">Tu horario queda guardado hasta las <b>{t.expira_en ? new Date(t.expira_en).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }) : "—"} h</b>.</p>
+        </div>
+        {t.comprobante ? <p className="aviso-sena"><b>Recibimos tu comprobante.</b> Lo estamos revisando y apenas veamos la transferencia confirmamos tu turno. Esta página se actualiza sola.</p> : (<div className="transf-caja">
+          <p className="transf-paso"><b>3.</b> Subí el comprobante (foto o PDF):</p>
+          <label className="btn btn-principal btn-bloque" style={{ cursor: "pointer" }}>{subiendo ? "Subiendo…" : "Subir comprobante"}<input type="file" accept="image/*,application/pdf" hidden disabled={subiendo} onChange={(e) => void subir(e.target.files?.[0])} /></label>
+        </div>)}
         {error && <p className="error">{error}</p>}
-        {NEGOCIO.whatsapp && <a className="btn btn-linea" target="_blank" rel="noopener" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña. Código ${t.codigo}.`)}`}>Mandar comprobante por WhatsApp</a>}
+        {NEGOCIO.whatsapp && <a className="transf-wsp" target="_blank" rel="noopener" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña. Código ${t.codigo}.`)}`}>¿Preferís mandarlo por WhatsApp?</a>}
       </>) : t.estado === "pendiente_pago" ? (<>
         <h1>{fallo ? "El pago no se completó" : pasaron ? "Todavía no vemos el pago" : "Estamos confirmando tu pago…"}</h1>
         <p className="texto-grande">{fallo ? "Tu horario sigue reservado unos minutos. Podés intentar de nuevo." : pasaron ? "Si ya pagaste, en unos minutos te llega la confirmación. Si no, podés intentar de nuevo mientras el horario siga reservado." : "No cierres esta página, tarda unos segundos."}</p>

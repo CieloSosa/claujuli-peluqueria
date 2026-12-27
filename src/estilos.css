@@ -491,3 +491,15 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
   .nav > a.nav-acceso { justify-content: center; margin: 10px 0 0; padding: 8px; border-bottom: 0; font-size: .8rem; opacity: .5; color: var(--suave) !important; }
   .nav .nav-acceso span { display: inline; }
 }
+
+/* Pantalla de transferencia (pensada para el celular) */
+.transf-titulo { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+.transf-sub { color: var(--suave); line-height: 1.5; }
+.transf-caja { width: 100%; text-align: left; background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 18px; display: grid; gap: 10px; }
+.transf-paso { margin: 0; color: var(--tinta); }
+.transf-dato { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--espuma); border-radius: 12px; padding: 10px 12px; }
+.transf-alias, .transf-codigo { font-family: var(--titulos); font-weight: 700; color: var(--cielo-2); overflow-wrap: anywhere; min-width: 0; }
+.transf-alias { font-size: clamp(1.05rem, 4.6vw, 1.5rem); }
+.transf-codigo { font-size: 1.4rem; letter-spacing: .08em; }
+.transf-chico { margin: 0; color: var(--suave); font-size: .9rem; }
+.transf-wsp { color: var(--cielo-2); font-size: .92rem; text-decoration: underline; padding: 6px; }
