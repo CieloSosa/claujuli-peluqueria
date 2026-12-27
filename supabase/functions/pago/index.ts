@@ -29,8 +29,10 @@ async function crear(turnoId: string, volver: string) {
   if (!UUID.test(turnoId)) return json({ error: "Turno inválido." }, 400);
   let base: URL;
   try { base = new URL(volver); } catch { return json({ error: "Dirección de vuelta inválida." }, 400); }
+  // Solo se vuelve a nuestro propio sitio (evita redirecciones a páginas ajenas).
   const local = ["localhost", "127.0.0.1"].includes(base.hostname);
-  if (base.protocol !== "https:" && !local) return json({ error: "Dirección de vuelta inválida." }, 400);
+  const propio = ["qr.agenciasunsky.store", "qr.agenciasunsky.com"].includes(base.hostname);
+  if (!local && !(propio && base.protocol === "https:")) return json({ error: "Dirección de vuelta inválida." }, 400);
 
   const { data: t } = await sb.from("turnos").select("*").eq("id", turnoId).maybeSingle();
   if (!t) return json({ error: "No encontramos el turno." }, 404);
@@ -78,20 +80,20 @@ async function webhook(paymentId: string) {
   const r = await mp(`/v1/payments/${paymentId}`);
   if (!r.ok) return json({ error: "No se pudo verificar el pago." }, 502);
   const p = await r.json();
-  if (p.status !== "approved" || !UUID.test(p.external_reference ?? "")) return json({ ok: true });
+  if (p.status !== "approved" || p.currency_id !== "ARS" || !UUID.test(p.external_reference ?? "")) return json({ ok: true });
   const { data: t } = await sb.from("turnos").select("*").eq("id", p.external_reference).maybeSingle();
   if (!t || t.pago?.aprobado_en) return json({ ok: true }); // ya procesado
   const esperado = Number(t.pago?.monto ?? 0);
   if (!(esperado > 0) || Number(p.transaction_amount) < esperado) { console.error("Monto inesperado", paymentId); return json({ ok: true }); }
 
   const pago = { ...(t.pago ?? {}), payment_id: String(p.id), aprobado_en: new Date().toISOString(), monto: esperado };
-  if (t.estado === "confirmado" || (t.estado !== "atendido" && t.estado !== "ausente" && !(await hayConflicto(t)))) {
+  if (t.estado === "confirmado" || (t.estado !== "atendido" && t.estado !== "ausente" && t.estado !== "cancelado" && !(await hayConflicto(t)))) {
     await sb.from("turnos").update({ estado: "confirmado", pago, expira_en: null }).eq("id", t.id); // el trigger avisa a Claudia
   } else {
-    // Pagó pero el horario ya lo ocupó otra persona (pasaron los 15 min): hay que devolverle la seña.
+    // Pagó pero el horario ya lo ocupó otra persona (pasaron los 15 min) o el turno estaba cancelado: hay que devolverle la seña.
     await sb.from("turnos").update({ pago: { ...pago, devolver: true } }).eq("id", t.id);
     await aviso(`DEVOLVER SEÑA: ${t.cliente?.nombre ?? ""} pagó pero el horario se ocupó`,
-      `Pago de Mercado Pago N° ${p.id} por $${esperado}.\nTurno ${t.codigo} (${t.fecha} ${t.inicio} h) de ${t.cliente?.nombre ?? ""} · ${t.cliente?.telefono ?? ""}.\nEl horario ya estaba tomado: devolvé la seña desde Mercado Pago y avisale a la clienta.`);
+      `Pago de Mercado Pago N° ${p.id} por $${esperado}.\nTurno ${t.codigo} (${t.fecha} ${t.inicio} h) de ${t.cliente?.nombre ?? ""} · ${t.cliente?.telefono ?? ""}.\nEl horario ya estaba tomado o el turno estaba cancelado: devolvé la seña desde Mercado Pago y avisale a la clienta.`);
   }
   return json({ ok: true });
 }
