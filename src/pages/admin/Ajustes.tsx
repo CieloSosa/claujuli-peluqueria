@@ -25,7 +25,7 @@ function CampoFoto({ valor, onCambio, ancho = 1400, etiqueta = "Foto" }: { valor
   return (
     <div className="foto-edicion">
       <div className={`foto-mini ${valor ? "" : "vacia"}`} style={valor ? { backgroundImage: `url(${valor})` } : undefined}>{!valor && "Sin foto"}</div>
-      <div style={{ display: "grid", gap: 8, flex: 1, minWidth: 200 }}>
+      <div style={{ display: "grid", gap: 8, flex: 1, minWidth: 0 }}>
         <label className="btn btn-linea btn-chico" style={{ width: "fit-content" }}>
           <Icono n="descarga" t={15} /> Subir {etiqueta.toLowerCase()}
           <input type="file" accept="image/*" hidden onChange={(e) => { subir(e.target.files?.[0]); e.target.value = ""; }} />
@@ -100,7 +100,7 @@ export function ServiciosAdmin() {
                 <button className="btn btn-peligro btn-chico" onClick={() => { if (confirm(`¿Borrar “${s.nombre}”? Los turnos viejos de este servicio quedan sin nombre.`)) guardarConfig({ servicios: servicios.filter((x) => x.id !== s.id) }); }}>Borrar</button>
               </div>
             </div>
-            <div className="fila-3" style={{ gridTemplateColumns: "2fr 1fr 1fr 1fr" }}>
+            <div className="fila-serv">
               <label className="campo"><span>Nombre</span><input value={s.nombre} onChange={(e) => set(s.id, { nombre: e.target.value })} /></label>
               <label className="campo"><span>Categoría</span><input list="categorias" value={s.categoria} onChange={(e) => set(s.id, { categoria: e.target.value })} /></label>
               <label className="campo"><span>Precio ($)</span><input type="number" min={0} step={500} value={s.precio} onChange={(e) => set(s.id, { precio: Math.max(0, Number(e.target.value)) })} /></label>
@@ -264,7 +264,7 @@ export function NegocioAdmin() {
       </div>
       <div className="tarjeta-admin"><h3>Horarios que se muestran en el sitio</h3>
         {n.horarios.map((h, i) => (
-          <div key={i} className="fila-2" style={{ marginBottom: 10, gridTemplateColumns: "1fr 1fr auto" }}>
+          <div key={i} className="fila-2 fila-contacto" style={{ marginBottom: 10 }}>
             <input value={h.dias} placeholder="Martes a sábados" onChange={(e) => set({ horarios: n.horarios.map((x, k) => (k === i ? { ...x, dias: e.target.value } : x)) })} style={{ padding: 10, borderRadius: 10, border: "1.5px solid var(--linea)" }} />
             <input value={h.horas} placeholder="9 a 19 h" onChange={(e) => set({ horarios: n.horarios.map((x, k) => (k === i ? { ...x, horas: e.target.value } : x)) })} style={{ padding: 10, borderRadius: 10, border: "1.5px solid var(--linea)" }} />
             <button className="btn btn-peligro btn-chico" onClick={() => set({ horarios: n.horarios.filter((_, k) => k !== i) })}>✕</button>
@@ -284,7 +284,7 @@ export function NegocioAdmin() {
         <p className="ayuda" style={{ marginBottom: 10 }}>Cargá solo reseñas reales. Si no hay ninguna, la sección no se muestra.</p>
         {resenas.map((r, i) => (
           <div key={i} className="item-edicion" style={{ marginBottom: 10 }}>
-            <div className="fila-2" style={{ gridTemplateColumns: "2fr 1fr" }}>
+            <div className="fila-2 fila-2-1">
               <label className="campo"><span>Nombre</span><input value={r.nombre} onChange={(e) => guardarConfig({ resenas: resenas.map((x, k) => (k === i ? { ...x, nombre: e.target.value } : x)) })} /></label>
               <label className="campo"><span>Estrellas</span><select value={r.estrellas} onChange={(e) => guardarConfig({ resenas: resenas.map((x, k) => (k === i ? { ...x, estrellas: Number(e.target.value) } : x)) })}>{[5, 4, 3].map((n2) => <option key={n2}>{n2}</option>)}</select></label>
             </div>
