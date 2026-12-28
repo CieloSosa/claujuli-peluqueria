@@ -6,6 +6,7 @@ import Reservar from "./pages/Reservar";
 import MisTurnos from "./pages/MisTurnos";
 import TurnoListo from "./pages/TurnoListo";
 import Admin from "./pages/admin/Admin";
+import IrAWhatsApp from "./pages/IrAWhatsApp";
 
 function SubirAlCambiar() {
   const { pathname } = useLocation();
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/reservar" element={<Reservar key={search} />} />
         <Route path="/turno-listo" element={<TurnoListo />} />
         <Route path="/mis-turnos" element={<MisTurnos />} />
+        <Route path="/wsp" element={<IrAWhatsApp />} />
         <Route path="/admin/*" element={<Admin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
