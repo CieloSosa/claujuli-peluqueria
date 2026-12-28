@@ -66,7 +66,7 @@ export const CONFIG_INICIAL: Config = {
     diasReserva: 21,
     sena: { activa: false, monto: 10000 },
     fotos: {
-      hero: foto("1633681926022-84c23e8cb2d6", 1800),
+      hero: "/portada.jpg",
       nosotros: foto("1600948836101-f9ffda59d250", 1100),
       galeria: [
         foto("1559599101-f09722fb4948", 700, 860),
