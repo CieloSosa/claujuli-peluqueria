@@ -153,6 +153,8 @@ export default function Agenda() {
                   return (
                     <button key={t.id} className={`cal-turno est-${t.estado} ${sel?.id === t.id ? "activo" : ""}`}
                       style={{ top: (aMin(t.inicio) - DESDE) * PX, height: alto, ["--c" as string]: p.color }} onClick={() => setSeleccion(t)}>
+                      {t.estado === "pendiente_pago" && <span className="cal-sena pendiente">Seña por confirmar</span>}
+                      {t.estado !== "pendiente_pago" && t.senaPagada ? <span className="cal-sena pagada">Seña ✓</span> : null}
                       <b>{t.inicio} · {t.cliente.nombre}</b>
                       {alto > 40 && <small>{s.nombre}</small>}
                       {t.estado !== "confirmado" && alto > 58 && <em>{ETIQUETA[t.estado]}</em>}
