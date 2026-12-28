@@ -5,7 +5,7 @@ import { borrarTodo, cargarEjemplos, estadoDatos, setDatosAdmin, useDatos } from
 import { crearCuenta, entrar, recuperar, salir, useAcceso } from "../../lib/acceso";
 import { hayNube } from "../../lib/supabase";
 import Icono from "../../components/Icono";
-import Agenda from "./Agenda";
+import Agenda, { SenasPagina, useSenasPendientes } from "./Agenda";
 import Clientes from "./Clientes";
 import Metricas from "./Metricas";
 import { PuestaAPunto, ServiciosAdmin, EquipoAdmin, FotosAdmin, NegocioAdmin, AvisosAdmin, IntegracionesAdmin, SeguridadAdmin } from "./Ajustes";
@@ -17,6 +17,7 @@ export default function Admin() {
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
   const [avanzado, setAvanzado] = useState(false);
+  const { lista: senas } = useSenasPendientes();
   const enAvanzado = /^\/admin\/(avisos|integraciones|puesta-a-punto|seguridad)/.test(pathname);
   useEffect(() => { setModoAdmin(acceso === "admin"); setDatosAdmin(acceso === "admin"); }, [acceso]);
   if (!hayNube) return <Aviso titulo="Falta conectar la base de datos" texto="Este sitio no tiene configuradas las variables de Supabase (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY)." />;
@@ -31,6 +32,7 @@ export default function Admin() {
         <div className="admin-marca"><span className="logo-marca">{NEGOCIO.nombre}</span><small>Panel de {NEGOCIO.prefijo.toLowerCase()}</small></div>
         <nav onClick={() => setMenu(false)}>
           <p className="nav-grupo">Día a día</p>
+          <NavLink to="/admin/senas"><Icono n="check" /> Señas por confirmar{senas.length > 0 && <em className="nav-cuenta">{senas.length}</em>}</NavLink>
           <NavLink to="/admin" end><Icono n="agenda" /> Agenda</NavLink>
           <NavLink to="/admin/clientes"><Icono n="usuarios" /> Clientes</NavLink>
           <NavLink to="/admin/metricas"><Icono n="grafico" /> Métricas</NavLink>
@@ -66,6 +68,7 @@ export default function Admin() {
         </div>
         <Routes>
           <Route index element={<Agenda />} />
+          <Route path="senas" element={<SenasPagina />} />
           <Route path="clientes" element={<Clientes />} />
           <Route path="metricas" element={<Metricas />} />
           <Route path="servicios" element={<ServiciosAdmin />} />

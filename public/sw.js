@@ -1,6 +1,6 @@
 // Service worker mínimo: hace que el sitio se pueda instalar como app y abra aunque no haya señal.
 // Nunca guarda datos de la base ni de pagos: solo la cáscara del sitio (páginas y archivos propios).
-const CACHE = "clau-juli-v2";
+const CACHE = "clau-juli-v3";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"]))); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -19,7 +19,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { titulo: "Peluquería Clau&Juli", cuerpo: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.titulo || "Peluquería Clau&Juli", {
-    body: d.cuerpo || "", icon: "/icono-192.png", badge: "/icono-192.png", tag: d.tag || "turno", renotify: true, data: { url: d.url || "/#/admin" },
+    body: d.cuerpo || "", icon: "/icono-aviso.png", badge: "/icono-badge.png", tag: d.tag || "turno", renotify: true, data: { url: d.url || "/#/admin" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {

@@ -11,14 +11,19 @@ const DESDE = 9 * 60, HASTA = 21 * 60, PX = 1.25; // px por minuto
 const ETIQUETA: Record<EstadoTurno, string> = { pendiente_pago: "Esperando seña", confirmado: "Confirmado", atendido: "Atendido", ausente: "Ausente", cancelado: "Cancelado" };
 
 /** Señas por transferencia que esperan confirmación: lo primero que se ve al abrir la agenda. */
-function SenasPendientes({ onVer }: { onVer: (t: Turno) => void }) {
+export function useSenasPendientes() {
   const datos = useDatos();
   const [ahora, setAhora] = useState(Date.now());
   useEffect(() => { const i = setInterval(() => setAhora(Date.now()), 30_000); return () => clearInterval(i); }, []);
   const lista = datos.turnos
     .filter((t) => t.estado === "pendiente_pago" && t.metodoPago === "transferencia" && (!t.expiraEn || new Date(t.expiraEn).getTime() > ahora))
     .sort((a, b) => Number(b.wspEnviado) - Number(a.wspEnviado) || a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio));
-  if (!lista.length) return null;
+  return { lista, ahora };
+}
+
+export function SenasPendientes({ onVer, vacio = false }: { onVer?: (t: Turno) => void; vacio?: boolean }) {
+  const { lista, ahora } = useSenasPendientes();
+  if (!lista.length) return vacio ? <p className="ayuda">No hay señas por confirmar en este momento.</p> : null;
   const monto = NEGOCIO.sena?.monto ?? 0;
   return (
     <section className="senas-pendientes" aria-label="Señas por confirmar">
@@ -35,7 +40,7 @@ function SenasPendientes({ onVer }: { onVer: (t: Turno) => void }) {
             <div className="sena-acciones">
               <button className="btn btn-principal" onClick={() => { if (confirm(`¿Te llegó la transferencia de ${precio(monto)} de ${t.cliente.nombre}? Se confirma el turno.`)) confirmarSenaRecibida(t.id, monto); }}><Icono n="check" /> Seña recibida</button>
               <a className="btn btn-linea" href={`https://wa.me/549${normalizarTel(t.cliente.telefono)}`} target="_blank" rel="noopener"><Icono n="whatsapp" /> WhatsApp</a>
-              <button className="btn btn-linea" onClick={() => onVer(t)}>Ver turno</button>
+              {onVer && <button className="btn btn-linea" onClick={() => onVer(t)}>Ver turno</button>}
             </div>
           </article>
         );
@@ -296,5 +301,15 @@ function NuevoBloqueo({ fecha: fechaInicial, onCerrar }: { fecha: string; onCerr
         <button className="btn btn-principal btn-bloque" type="submit">Bloquear</button>
       </form>
     </Modal>
+  );
+}
+
+/** Pantalla propia a la que lleva el aviso: solo las señas por confirmar, con el botón grande. */
+export function SenasPagina() {
+  return (
+    <div className="agenda">
+      <header className="admin-cabeza"><div><p className="sobretitulo">Señas</p><h1>Señas por confirmar</h1></div></header>
+      <SenasPendientes vacio />
+    </div>
   );
 }
