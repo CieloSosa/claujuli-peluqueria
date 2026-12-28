@@ -136,7 +136,7 @@ export default function Reservar() {
               <div className="lista-opciones">
                 {SERVICIOS.filter((s) => s.activo && (!profId || profId === CUALQUIERA || s.profesionales.includes(profId))).map((s) => (
                   <button key={s.id} className={`opcion ${servicioId === s.id ? "elegida" : ""}`} onClick={() => elegirServicio(s.id)}>
-                    <span className="opcion-foto" style={{ backgroundImage: `url(${s.imagen})` }} />
+                    {s.imagen && <span className="opcion-foto" style={{ backgroundImage: `url(${s.imagen})` }} />}
                     <span className="opcion-txt"><b>{s.nombre}</b><small>{s.categoria}{s.duracion > 0 && ` · ${duracionTexto(s.duracion)}`}</small></span>
                     <span className="opcion-precio">{precio(s.precio)}</span>
                   </button>

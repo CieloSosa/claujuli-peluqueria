@@ -23,6 +23,7 @@ export default function Admin() {
 
   return (
     <div className="admin">
+      {menu && <div className="admin-velo" onClick={() => setMenu(false)} aria-hidden="true" />}
       <aside className={`admin-lateral ${menu ? "abierto" : ""}`}>
         <div className="admin-marca"><span className="logo-marca">{NEGOCIO.nombre}</span><small>Panel de {NEGOCIO.prefijo.toLowerCase()}</small></div>
         <nav onClick={() => setMenu(false)}>
@@ -47,7 +48,10 @@ export default function Admin() {
       </aside>
       <div className="admin-principal">
         {estadoDatos.error && <p className="error" style={{ marginBottom: 12 }}>No se pudieron actualizar los datos: {estadoDatos.error}</p>}
-        <button className="admin-menu" onClick={() => setMenu((m) => !m)} aria-label="Menú"><Icono n="menu" t={22} /></button>
+        <div className="admin-barra">
+          <button className="admin-menu" onClick={() => setMenu((m) => !m)} aria-label="Menú del panel"><Icono n="menu" t={22} /></button>
+          <span className="admin-barra-titulo">{NEGOCIO.nombre} · Panel</span>
+        </div>
         <Routes>
           <Route index element={<Agenda />} />
           <Route path="clientes" element={<Clientes />} />
