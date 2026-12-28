@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { NEGOCIO, setModoAdmin, useConfig } from "../../lib/config";
 import { borrarTodo, cargarEjemplos, estadoDatos, setDatosAdmin, useDatos } from "../../lib/store";
 import { crearCuenta, entrar, recuperar, salir, useAcceso } from "../../lib/acceso";
@@ -15,6 +15,9 @@ export default function Admin() {
   useDatos();
   const acceso = useAcceso();
   const [menu, setMenu] = useState(false);
+  const { pathname } = useLocation();
+  const [avanzado, setAvanzado] = useState(false);
+  const enAvanzado = /^\/admin\/(avisos|integraciones|puesta-a-punto|seguridad)/.test(pathname);
   useEffect(() => { setModoAdmin(acceso === "admin"); setDatosAdmin(acceso === "admin"); }, [acceso]);
   if (!hayNube) return <Aviso titulo="Falta conectar la base de datos" texto="Este sitio no tiene configuradas las variables de Supabase (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY)." />;
   if (acceso === "cargando") return <Aviso titulo="Cargando…" />;
@@ -27,18 +30,27 @@ export default function Admin() {
       <aside className={`admin-lateral ${menu ? "abierto" : ""}`}>
         <div className="admin-marca"><span className="logo-marca">{NEGOCIO.nombre}</span><small>Panel de {NEGOCIO.prefijo.toLowerCase()}</small></div>
         <nav onClick={() => setMenu(false)}>
+          <p className="nav-grupo">Día a día</p>
           <NavLink to="/admin" end><Icono n="agenda" /> Agenda</NavLink>
           <NavLink to="/admin/clientes"><Icono n="usuarios" /> Clientes</NavLink>
           <NavLink to="/admin/metricas"><Icono n="grafico" /> Métricas</NavLink>
+          <p className="nav-grupo">Mi negocio</p>
           <NavLink to="/admin/servicios"><Icono n="tijera" /> Servicios y precios</NavLink>
           <NavLink to="/admin/equipo"><Icono n="usuario" /> Equipo y horarios</NavLink>
           <NavLink to="/admin/fotos"><Icono n="foto" /> Fotos</NavLink>
           <NavLink to="/admin/negocio"><Icono n="pin" /> Datos y links</NavLink>
-          <NavLink to="/admin/avisos"><Icono n="mail" /> Avisos de turnos</NavLink>
-          <NavLink to="/admin/integraciones"><Icono n="mas" /> Integraciones (API / MCP)</NavLink>
-          <NavLink to="/admin/puesta-a-punto"><Icono n="check" /> Puesta a punto</NavLink>
-          <NavLink to="/admin/seguridad"><Icono n="candado" /> Seguridad</NavLink>
         </nav>
+        <button type="button" className="nav-grupo nav-grupo-boton" aria-expanded={avanzado || enAvanzado} onClick={() => setAvanzado((a) => !a)}>
+          Configuración avanzada <span aria-hidden="true">{avanzado || enAvanzado ? "−" : "+"}</span>
+        </button>
+        {(avanzado || enAvanzado) && (
+          <nav onClick={() => setMenu(false)}>
+            <NavLink to="/admin/avisos"><Icono n="mail" /> Avisos de turnos</NavLink>
+            <NavLink to="/admin/puesta-a-punto"><Icono n="check" /> Puesta a punto</NavLink>
+            <NavLink to="/admin/integraciones"><Icono n="mas" /> Integraciones</NavLink>
+            <NavLink to="/admin/seguridad"><Icono n="candado" /> Seguridad</NavLink>
+          </nav>
+        )}
         <div className="admin-pie">
           <Link to="/" className="admin-link"><Icono n="link" t={16} /> Ver sitio público</Link>
           {!hayNube && <button className="admin-link" onClick={() => { if (confirm("¿Cargar turnos de ejemplo para probar el panel? Reemplaza los turnos actuales.")) cargarEjemplos(); }}><Icono n="reiniciar" t={16} /> Cargar turnos de ejemplo</button>}

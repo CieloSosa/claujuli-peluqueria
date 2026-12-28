@@ -676,3 +676,18 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
 .push-aviso small { color: var(--suave); }
 .push-ok { color: var(--ok); font-size: .88rem; margin-bottom: 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 600px) { .push-aviso .btn { width: 100%; justify-content: center; min-height: 48px; } }
+
+/* ===== Menú del panel ordenado en grupos ===== */
+.admin-lateral nav a.active, .admin-lateral nav a.active svg { color: var(--mar) !important; font-weight: 700; }
+.nav-grupo { margin: 16px 12px 6px; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #8fb6d2; font-weight: 600; }
+.admin-lateral nav .nav-grupo:first-child { margin-top: 0; }
+.nav-grupo-boton { display: flex; justify-content: space-between; align-items: center; width: calc(100% - 24px); text-align: left; margin-top: 18px; cursor: pointer; }
+.nav-grupo-boton span { font-size: 1.1rem; letter-spacing: 0; }
+.admin-pie { border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 10px; }
+@media (max-width: 900px) {
+  .admin-lateral { padding: 20px 14px; }
+  .admin-marca { padding-bottom: 14px; }
+  .admin-lateral nav a { min-height: 44px; padding: 8px 12px; }
+  .admin-pie { margin-top: 14px; }
+  .admin-link { min-height: 42px; }
+}
