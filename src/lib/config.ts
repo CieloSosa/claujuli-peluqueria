@@ -116,21 +116,34 @@ export const servicioPorId = (id: string) => SERVICIOS.find((s) => s.id === id);
 export const profesionalPorId = (id: string) => PROFESIONALES.find((p) => p.id === id);
 
 /** Redimensiona una foto elegida y la devuelve como data URL (JPEG), para no llenar el almacenamiento. */
-export function fotoADataURL(archivo: File, ancho = 1400): Promise<string> {
-  return new Promise((ok, mal) => {
-    const img = new Image();
-    const url = URL.createObjectURL(archivo);
-    img.onload = () => {
-      const k = Math.min(1, ancho / img.width);
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL("image/jpeg", 0.8));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer la imagen")); };
-    img.src = url;
-  });
+export async function fotoADataURL(archivo: File, ancho = 1400): Promise<string> {
+  // Se lee con createImageBitmap o FileReader (data:), porque la política de seguridad del sitio no permite imágenes blob:
+  let origen: ImageBitmap | HTMLImageElement;
+  try {
+    origen = await createImageBitmap(archivo);
+  } catch {
+    const data = await new Promise<string>((ok, mal) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result));
+      r.onerror = () => mal(new Error("No se pudo leer el archivo"));
+      r.readAsDataURL(archivo);
+    });
+    origen = await new Promise<HTMLImageElement>((ok, mal) => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => mal(new Error("No se pudo leer la imagen. Probá con otra foto (formato JPG o PNG)."));
+      img.src = data;
+    });
+  }
+  const w = origen.width, h = origen.height;
+  const k = Math.min(1, ancho / w);
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(origen, 0, 0, c.width, c.height);
+  if ("close" in origen) origen.close();
+  return c.toDataURL("image/jpeg", 0.8);
 }
 
 /** Sube una foto a Supabase Storage (bucket público "fotos") y devuelve su URL. Sin nube, devuelve data URL. */
