@@ -22,6 +22,23 @@ export async function estadoPush(): Promise<EstadoPush> {
   } catch { return "apagado"; }
 }
 
+/** El servicio de Google a veces tarda o falla la primera vez: se reintenta y, si no hay caso, se explica qué revisar. */
+async function suscribir(reg: ServiceWorkerRegistration, publica: string) {
+  let ultimo: unknown;
+  for (let i = 0; i < 3; i++) {
+    try { return await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ABytes(publica) }); }
+    catch (e) {
+      ultimo = e;
+      if (e instanceof DOMException && e.name === "InvalidStateError") { await (await reg.pushManager.getSubscription())?.unsubscribe(); }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+  const detalle = ultimo instanceof Error ? ultimo.message : "";
+  throw new Error(/push service error|AbortError/i.test(detalle) || (ultimo instanceof DOMException && ultimo.name === "AbortError")
+    ? "El celular no pudo conectarse al servicio de notificaciones de Google. Probá con datos móviles en lugar de WiFi, actualizá Chrome y Google Play Services, y revisá que Chrome no tenga restringida la batería ni los datos en segundo plano."
+    : "No se pudieron activar los avisos: " + detalle);
+}
+
 export async function activarPush(): Promise<void> {
   const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const clave = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -32,7 +49,7 @@ export async function activarPush(): Promise<void> {
   const { publica } = await r.json();
   if (!publica) throw new Error("No se pudo preparar los avisos.");
   const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ABytes(publica) }));
+  const sub = (await reg.pushManager.getSubscription()) ?? (await suscribir(reg, publica));
   const j = sub.toJSON();
   const { error } = await supabase.from("push_suscripciones").upsert({ endpoint: sub.endpoint, p256dh: j.keys?.p256dh ?? "", auth: j.keys?.auth ?? "" });
   if (error) throw new Error("No se pudo guardar el aviso: " + error.message);
