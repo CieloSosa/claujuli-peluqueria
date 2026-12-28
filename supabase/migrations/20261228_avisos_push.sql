@@ -1,0 +1,4 @@
+-- Avisos push a la app + aviso de "comprobante enviado por WhatsApp" (aplicada en Supabase como "avisos_push_y_comprobante").
+-- Tablas: push_claves (sin acceso público: clave privada y token), push_suscripciones (solo admin).
+-- Funciones: enviar_push (interna), enviar_aviso (ahora también manda push), avisar_comprobante (pública, una sola vez por turno).
+-- Ver el SQL completo en el historial de migraciones del proyecto (supabase db dump).

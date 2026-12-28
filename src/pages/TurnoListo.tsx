@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { NEGOCIO, profesionalPorId, servicioPorId } from "../lib/config";
 import { fechaLarga, precio } from "../lib/fechas";
-import { estadoTurno, iniciarPago, type EstadoPublico } from "../lib/store";
+import { avisarComprobante, estadoTurno, iniciarPago, type EstadoPublico } from "../lib/store";
 import Icono from "../components/Icono";
 import { Confirmacion } from "./Reservar";
 import type { Turno } from "../lib/tipos";
@@ -63,7 +63,7 @@ export default function TurnoListo() {
         <div className="transf-caja">
           <p className="transf-paso"><b>3.</b> Mandá el comprobante por WhatsApp:</p>
           {NEGOCIO.whatsapp ? (<>
-            <a className="btn btn-principal btn-bloque" target="_blank" rel="noopener"
+            <a className="btn btn-principal btn-bloque" target="_blank" rel="noopener" onClick={() => avisarComprobante(t.id)}
               href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(`Hola! Hice la transferencia de la seña (${precio(Number(t.monto ?? NEGOCIO.sena?.monto ?? 0))}). Turno ${t.codigo} · ${servicioPorId(t.servicio_id)?.nombre ?? ""} · ${fechaLarga(t.fecha)} ${t.inicio} h · a nombre de ${t.nombre}. Te adjunto el comprobante.`)}`}>
               <Icono n="whatsapp" /> Enviar comprobante por WhatsApp</a>
             <p className="transf-chico">Se abre WhatsApp con el mensaje listo: solo adjuntá la captura o el PDF del comprobante. Sin comprobante no podemos confirmar tu turno.</p>

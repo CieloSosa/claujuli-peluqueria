@@ -53,6 +53,8 @@ export interface Turno {
   senaPagada?: number; // pesos, si ya se confirmó la seña
   metodoPago?: "mercadopago" | "transferencia";
   comprobante?: string; // ruta del archivo subido por la clienta
+  wspEnviado?: boolean; // la clienta tocó "Enviar comprobante por WhatsApp"
+  expiraEn?: string; // ISO: hasta cuándo se le guarda el horario mientras no paga
 }
 
 export interface Bloqueo {

@@ -4,10 +4,73 @@ import { horariosLibres, minutosLaborables } from "../../lib/disponibilidad";
 import { aMin, diaSemana, fechaLarga, hoyISO, minutosAhora, precio, sumarDias } from "../../lib/fechas";
 import { bloquear, cambiarEstado, confirmarSenaRecibida, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
 import type { EstadoTurno, Turno } from "../../lib/tipos";
+import { activarPush, desactivarPush, estadoPush, type EstadoPush } from "../../lib/push";
 import Icono from "../../components/Icono";
 
 const DESDE = 9 * 60, HASTA = 21 * 60, PX = 1.25; // px por minuto
 const ETIQUETA: Record<EstadoTurno, string> = { pendiente_pago: "Esperando seña", confirmado: "Confirmado", atendido: "Atendido", ausente: "Ausente", cancelado: "Cancelado" };
+
+/** Señas por transferencia que esperan confirmación: lo primero que se ve al abrir la agenda. */
+function SenasPendientes({ onVer }: { onVer: (t: Turno) => void }) {
+  const datos = useDatos();
+  const [ahora, setAhora] = useState(Date.now());
+  useEffect(() => { const i = setInterval(() => setAhora(Date.now()), 30_000); return () => clearInterval(i); }, []);
+  const lista = datos.turnos
+    .filter((t) => t.estado === "pendiente_pago" && t.metodoPago === "transferencia" && (!t.expiraEn || new Date(t.expiraEn).getTime() > ahora))
+    .sort((a, b) => Number(b.wspEnviado) - Number(a.wspEnviado) || a.fecha.localeCompare(b.fecha) || a.inicio.localeCompare(b.inicio));
+  if (!lista.length) return null;
+  const monto = NEGOCIO.sena?.monto ?? 0;
+  return (
+    <section className="senas-pendientes" aria-label="Señas por confirmar">
+      <h2>Señas por confirmar <span className="contador">{lista.length}</span></h2>
+      {lista.map((t) => {
+        const min = t.expiraEn ? Math.max(0, Math.round((new Date(t.expiraEn).getTime() - ahora) / 60000)) : null;
+        return (
+          <article key={t.id} className={`sena-item ${t.wspEnviado ? "lista" : ""}`}>
+            <div className="sena-datos">
+              <b>{t.cliente.nombre}</b>
+              <span>{servicioPorId(t.servicioId)?.nombre ?? "Turno"} · {fechaLarga(t.fecha)} {t.inicio} h</span>
+              <small>{t.wspEnviado ? "Dice que ya mandó el comprobante por WhatsApp" : "Todavía no mandó el comprobante"}{min !== null ? ` · le quedan ${min} min` : ""}</small>
+            </div>
+            <div className="sena-acciones">
+              <button className="btn btn-principal" onClick={() => { if (confirm(`¿Te llegó la transferencia de ${precio(monto)} de ${t.cliente.nombre}? Se confirma el turno.`)) confirmarSenaRecibida(t.id, monto); }}><Icono n="check" /> Seña recibida</button>
+              <a className="btn btn-linea" href={`https://wa.me/549${normalizarTel(t.cliente.telefono)}`} target="_blank" rel="noopener"><Icono n="whatsapp" /> WhatsApp</a>
+              <button className="btn btn-linea" onClick={() => onVer(t)}>Ver turno</button>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
+
+/** Activa las notificaciones de la app en este celular. */
+function AvisosPush() {
+  const [estado, setEstado] = useState<EstadoPush | null>(null);
+  const [msg, setMsg] = useState("");
+  const [trabajando, setTrabajando] = useState(false);
+  useEffect(() => { void estadoPush().then(setEstado); }, []);
+  if (estado === null || estado === "activo") return estado === "activo" ? (
+    <p className="push-ok"><Icono n="check" t={15} /> Avisos activos en este celular. <button className="enlace-boton" onClick={async () => { await desactivarPush(); setEstado(await estadoPush()); }}>Desactivar</button></p>
+  ) : null;
+  const activar = async () => {
+    setTrabajando(true); setMsg("");
+    try { await activarPush(); setEstado(await estadoPush()); } catch (e) { setMsg(e instanceof Error ? e.message : "No se pudo activar."); setEstado(await estadoPush()); }
+    setTrabajando(false);
+  };
+  return (
+    <section className="push-aviso">
+      {estado === "apagado" && <>
+        <div><b>Recibí un aviso en el celular cuando haya una seña por confirmar</b><small>Te llega como notificación aunque la app esté cerrada.</small></div>
+        <button className="btn btn-principal" disabled={trabajando} onClick={activar}>{trabajando ? "Activando…" : "Activar avisos"}</button>
+      </>}
+      {estado === "falta-instalar" && <div><b>Para recibir avisos, primero instalá la app</b><small>En el iPhone: botón Compartir de Safari → “Agregar a pantalla de inicio”. Después abrila desde ese ícono y tocá “Activar avisos”.</small></div>}
+      {estado === "bloqueado" && <div><b>Las notificaciones están bloqueadas</b><small>Habilitalas desde los ajustes del celular para esta app o este sitio y volvé a abrir el panel.</small></div>}
+      {estado === "no-soportado" && <div><b>Este navegador no permite avisos</b><small>Probá desde Chrome en Android o desde la app instalada en iPhone.</small></div>}
+      {msg && <p className="error">{msg}</p>}
+    </section>
+  );
+}
 
 export default function Agenda() {
   useConfig();
@@ -33,6 +96,8 @@ export default function Agenda() {
 
   return (
     <div className="agenda">
+      <AvisosPush />
+      <SenasPendientes onVer={setSeleccion} />
       <header className="admin-cabeza">
         <div>
           <p className="sobretitulo">Agenda</p>

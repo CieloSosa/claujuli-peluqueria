@@ -60,6 +60,8 @@ const aTurno = (r: any): Turno => ({
   senaPagada: r.pago?.aprobado_en ? Number(r.pago.monto) : undefined,
   metodoPago: r.pago?.metodo === "transferencia" ? "transferencia" : undefined,
   comprobante: r.pago?.comprobante ?? undefined,
+  wspEnviado: !!r.pago?.wsp_enviado_en,
+  expiraEn: r.expira_en ?? undefined,
 });
 
 const vencido = (r: { estado: string; expira_en?: string | null }) => r.estado === "pendiente_pago" && !!r.expira_en && new Date(r.expira_en) < new Date();
@@ -270,6 +272,12 @@ export async function elegirTransferencia(turnoId: string): Promise<void> {
   if (!supabase) throw new ErrorReserva("No disponible.");
   const { error } = await supabase.rpc("elegir_transferencia", { p_id: turnoId });
   if (error) throw new ErrorReserva(error.message);
+}
+
+/** La clienta tocó "Enviar comprobante por WhatsApp": se le avisa a la peluquería (una sola vez por turno). */
+export function avisarComprobante(turnoId: string) {
+  if (!supabase) return;
+  void supabase.rpc("avisar_comprobante", { p_id: turnoId }).then(() => undefined, () => undefined);
 }
 
 /** La peluquería confirma que llegó la transferencia de la seña. */
