@@ -242,7 +242,7 @@ export default function Reservar() {
           </dl>
           <div className="resumen-total"><span>Total</span><b>{servicio ? precio(servicio.precio) : "—"}</b></div>
           {sena > 0 && <div className="resumen-total"><span>Seña ahora</span><b>{precio(sena)}</b></div>}
-          <p className="ayuda">{sena > 0 ? "La seña se descuenta del total. " : ""}Podés cancelar hasta 24 h antes.</p>
+          <p className="ayuda">{sena > 0 ? "La seña se descuenta del total. " : ""}Podés cancelar hasta 24 h antes. Tolerancia de llegada: 10 minutos.</p>
         </aside>
       </div>
     </main>
@@ -267,6 +267,7 @@ export function Confirmacion({ turno }: { turno: Turno }) {
         <div className="sello"><Icono n="check" t={34} /></div>
         <h1>¡Listo, {turno.cliente.nombre.split(" ")[0]}! Tu turno está confirmado</h1>
         <p className="texto-grande">Te esperamos el <b>{fechaLarga(turno.fecha)}</b> a las <b>{turno.inicio} h</b>.</p>
+        <p className="ayuda">Tolerancia de llegada: 10 minutos.</p>
         <div className="ticket">
           <div className="ticket-codigo"><small>Código de reserva</small><b>{turno.codigo}</b></div>
           <dl>

@@ -168,6 +168,7 @@ export default function Inicio() {
             <table className="tabla-horarios"><tbody>
               {NEGOCIO.horarios.map((h) => <tr key={h.dias}><td>{h.dias}</td><td>{h.horas}</td></tr>)}
             </tbody></table>
+            <p className="ayuda" style={{ margin: "-12px 0 22px" }}>Tolerancia de llegada: 10 minutos.</p>
             <div className="hero-botones"><Link to="/reservar" className="btn btn-principal">Reservar turno <Icono n="flecha" /></Link>
             {NEGOCIO.whatsapp && <a href={wa} target="_blank" rel="noopener" className="btn btn-linea"><Icono n="whatsapp" /> Escribinos por WhatsApp</a>}</div>
           </div>
