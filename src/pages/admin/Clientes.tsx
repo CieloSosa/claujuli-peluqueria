@@ -59,11 +59,11 @@ export default function Clientes() {
               <tr key={c.telefono}>
                 <td><div className="celda-cliente"><span className="inicial">{c.nombre[0]}</span><div><b>{c.nombre}</b>{c.ausencias > 0 && <small className="alerta-txt">{c.ausencias} {c.ausencias === 1 ? "ausencia" : "ausencias"}</small>}</div></div></td>
                 <td><a href={`https://wa.me/549${normalizarTel(c.telefono)}`} target="_blank" rel="noopener" className="enlace">{c.telefono}</a></td>
-                <td className="num">{c.visitas}</td>
-                <td className="num">{precio(c.gasto)}</td>
-                <td>{c.ultima ? fechaCorta(c.ultima) : "—"}</td>
-                <td>{c.proximo ? <span className="estado estado-confirmado">{fechaCorta(c.proximo)}</span> : "—"}</td>
-                <td>{favorito(c.servicios)}</td>
+                <td className="num" data-et="Visitas">{c.visitas}</td>
+                <td className="num" data-et="Gastó">{precio(c.gasto)}</td>
+                <td data-et="Última visita">{c.ultima ? fechaCorta(c.ultima) : "—"}</td>
+                <td data-et="Próximo turno">{c.proximo ? <span className="estado estado-confirmado">{fechaCorta(c.proximo)}</span> : "—"}</td>
+                <td data-et="Servicio favorito">{favorito(c.servicios)}</td>
               </tr>
             ))}
           </tbody>

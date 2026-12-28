@@ -14,6 +14,20 @@ const Cabeza = ({ titulo, texto }: { titulo: string; texto?: string }) => (
 const slug = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 const nuevoId = (base: string, usados: string[]) => { let id = slug(base), n = 2; while (usados.includes(id)) id = `${slug(base)}-${n++}`; return id; };
 
+/** Tarjeta que se abre y se cierra: en el celular arranca cerrada para encontrar cada cosa sin bajar y bajar. */
+function Plegable({ titulo, resumen, children }: { titulo: string; resumen?: string; children: React.ReactNode }) {
+  const [abierto, setAbierto] = useState(() => typeof window === "undefined" || !window.matchMedia("(max-width: 900px)").matches);
+  return (
+    <section className={`tarjeta-admin plegable ${abierto ? "abierta" : ""}`}>
+      <button type="button" className="plegable-cabeza" aria-expanded={abierto} onClick={() => setAbierto((a) => !a)}>
+        <span><b>{titulo}</b>{resumen && <small>{resumen}</small>}</span>
+        <i aria-hidden="true">{abierto ? "−" : "+"}</i>
+      </button>
+      {abierto && <div className="plegable-cuerpo">{children}</div>}
+    </section>
+  );
+}
+
 /** Selector de foto: sube un archivo (se achica solo) o se pega un link. */
 function CampoFoto({ valor, onCambio, ancho = 1400, etiqueta = "Foto" }: { valor: string; onCambio: (v: string) => void; ancho?: number; etiqueta?: string }) {
   const [error, setError] = useState("");
@@ -243,28 +257,28 @@ export function NegocioAdmin() {
   return (
     <div className="admin-pagina">
       <Cabeza titulo="Datos y links" texto="Lo que aparece en el sitio: nombre, contacto, redes, horarios y avisos." />
-      <div className="tarjeta-admin"><h3>Marca</h3>
+      <Plegable titulo="Marca" resumen="Nombre, frase de portada y descripción">
         <div className="fila-3"><T k="prefijo" etiqueta="Antes del nombre" /><T k="nombre" etiqueta="Nombre" /><T k="bajada" etiqueta="Bajada" /></div>
         <div className="fila-2" style={{ marginTop: 12 }}><T k="slogan" etiqueta="Frase de portada" /><T k="avisoSinTurno" etiqueta="Aviso de atención sin turno" ayuda="Vacío = no se muestra." /></div>
         <label className="campo" style={{ marginTop: 12 }}><span>Descripción</span><textarea rows={3} value={n.descripcion} onChange={(e) => set({ descripcion: e.target.value })} /></label>
         <div style={{ marginTop: 12 }}><T k="anuncio" etiqueta="Franja de anuncio (promos, feriados…)" ayuda="Aparece arriba de todo el sitio. Vacío = no se muestra." /></div>
-      </div>
-      <div className="tarjeta-admin"><h3>Contacto y links</h3>
+      </Plegable>
+      <Plegable titulo="Contacto y links" resumen="Teléfono, WhatsApp, redes y mail">
         <div className="fila-2"><T k="telefono" etiqueta="Teléfono (como se muestra)" /><T k="whatsapp" etiqueta="WhatsApp (solo números, con 54 9)" ayuda="Ej.: 5491161718772" inputMode="numeric" /></div>
         <div className="fila-2" style={{ marginTop: 12 }}><T k="instagram" etiqueta="Instagram" ayuda="@usuario o link completo" /><T k="facebook" etiqueta="Facebook (link)" /></div>
         <div style={{ marginTop: 12 }}><T k="email" etiqueta="Mail de contacto (público)" type="email" /></div>
-      </div>
-      <div className="tarjeta-admin"><h3>Ubicación</h3>
+      </Plegable>
+      <Plegable titulo="Ubicación" resumen="Dirección y mapa">
         <T k="direccion" etiqueta="Dirección" /><div className="fila-2" style={{ marginTop: 12 }}><T k="barrio" etiqueta="Zona (texto corto)" />
           <div className="fila-2">
             <label className="campo"><span>Latitud</span><input type="number" step="any" value={n.mapa.lat} onChange={(e) => set({ mapa: { ...n.mapa, lat: Number(e.target.value) } })} /></label>
             <label className="campo"><span>Longitud</span><input type="number" step="any" value={n.mapa.lng} onChange={(e) => set({ mapa: { ...n.mapa, lng: Number(e.target.value) } })} /></label>
           </div></div>
         <p className="ayuda" style={{ marginTop: 8 }}>Para el mapa: en Google Maps, clic derecho sobre el local → se copian latitud y longitud.</p>
-      </div>
-      <div className="tarjeta-admin"><h3>Horarios que se muestran en el sitio</h3>
+      </Plegable>
+      <Plegable titulo="Horarios que se muestran" resumen="Texto de días y horas">
         {n.horarios.map((h, i) => (
-          <div key={i} className="fila-2 fila-contacto" style={{ marginBottom: 10 }}>
+          <div key={i} className="fila-horario">
             <input value={h.dias} placeholder="Martes a sábados" onChange={(e) => set({ horarios: n.horarios.map((x, k) => (k === i ? { ...x, dias: e.target.value } : x)) })} style={{ padding: 10, borderRadius: 10, border: "1.5px solid var(--linea)" }} />
             <input value={h.horas} placeholder="9 a 19 h" onChange={(e) => set({ horarios: n.horarios.map((x, k) => (k === i ? { ...x, horas: e.target.value } : x)) })} style={{ padding: 10, borderRadius: 10, border: "1.5px solid var(--linea)" }} />
             <button className="btn btn-peligro btn-chico" onClick={() => set({ horarios: n.horarios.filter((_, k) => k !== i) })}>✕</button>
@@ -272,15 +286,15 @@ export function NegocioAdmin() {
         ))}
         <button className="btn btn-linea btn-chico" onClick={() => set({ horarios: [...n.horarios, { dias: "", horas: "" }] })}><Icono n="mas" t={15} /> Agregar línea</button>
         <p className="ayuda" style={{ marginTop: 8 }}>Es solo el texto informativo. Los turnos online se calculan con los horarios de “Equipo y horarios”.</p>
-      </div>
-      <div className="tarjeta-admin"><h3>Reservas online</h3>
+      </Plegable>
+      <Plegable titulo="Reservas online" resumen="Anticipación y días de reserva">
         <div className="fila-2">
           <label className="campo"><span>Anticipación mínima (minutos)</span><input type="number" min={0} step={15} value={n.anticipacionMin} onChange={(e) => set({ anticipacionMin: Number(e.target.value) })} /></label>
           <label className="campo"><span>Días hacia adelante que se puede reservar</span><input type="number" min={1} max={90} value={n.diasReserva} onChange={(e) => set({ diasReserva: Number(e.target.value) })} /></label>
         </div>
-      </div>
+      </Plegable>
       <SenaAdmin n={n} set={set} />
-      <div className="tarjeta-admin"><h3>Reseñas de clientas</h3>
+      <Plegable titulo="Reseñas de clientas" resumen="Opiniones que se muestran">
         <p className="ayuda" style={{ marginBottom: 10 }}>Cargá solo reseñas reales. Si no hay ninguna, la sección no se muestra.</p>
         {resenas.map((r, i) => (
           <div key={i} className="item-edicion" style={{ marginBottom: 10 }}>
@@ -293,7 +307,7 @@ export function NegocioAdmin() {
           </div>
         ))}
         <button className="btn btn-linea btn-chico" onClick={() => guardarConfig({ resenas: [...resenas, { nombre: "", texto: "", estrellas: 5 }] })}><Icono n="mas" t={15} /> Agregar reseña</button>
-      </div>
+      </Plegable>
     </div>
   );
 }
@@ -348,7 +362,7 @@ function SenaAdmin({ n, set }: { n: Negocio; set: (c: Partial<Negocio>) => void 
   const usaMP = sena.mp !== false, usaTransf = sena.transferencia !== false;
   const sinMetodo = !(usaMP && mp) && !(usaTransf && !!sena.alias);
   return (
-    <div className="tarjeta-admin"><h3>Seña para reservar</h3>
+    <Plegable titulo="Seña para reservar" resumen="Monto, Mercado Pago y transferencia">
       <label className="interruptor" style={{ margin: "6px 0 10px" }}><input type="checkbox" checked={sena.activa} disabled={sinMetodo && !sena.activa} onChange={(e) => cambiar({ activa: e.target.checked })} /> Pedir seña para reservar online (obligatoria)</label>
       {sinMetodo && <p className="ayuda">Para activarla, conectá Mercado Pago o cargá el alias de transferencia.</p>}
       <label className="campo"><span>Monto de la seña ($)</span><input type="number" min={1000} step={500} value={sena.monto} onChange={(e) => cambiar({ monto: Math.max(0, Number(e.target.value)) })} /></label>
@@ -362,7 +376,7 @@ function SenaAdmin({ n, set }: { n: Negocio; set: (c: Partial<Negocio>) => void 
         <label className="campo"><span>Titular (opcional)</span><input value={sena.titular ?? ""} placeholder="Claudia …" onChange={(e) => cambiar({ titular: e.target.value })} /></label>
       </div>
       <p className="ayuda">Si usás el alias de tu cuenta de Mercado Pago, la transferencia llega al instante y sin comisión. Cuando llega, en la agenda tocás “Seña recibida”. Con Mercado Pago la clienta tiene 15 minutos; con transferencia, 60.</p>
-    </div>
+    </Plegable>
   );
 }
 

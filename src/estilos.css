@@ -629,3 +629,32 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
   .admin-pagina pre { overflow-x: auto; font-size: 12px; }
   .admin-pagina h1 { font-size: 1.6rem; }
 }
+
+/* ===== Tarjetas plegables, tabla de clientes y arreglos de ancho ===== */
+.plegable { padding: 0; overflow: hidden; }
+.plegable-cabeza { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; text-align: left; min-height: 64px; }
+.plegable-cabeza span { display: grid; gap: 2px; min-width: 0; }
+.plegable-cabeza b { font-family: var(--titulos); font-size: 1.15rem; font-weight: 600; }
+.plegable-cabeza small { color: var(--suave); font-size: .84rem; }
+.plegable-cabeza i { font-style: normal; font-size: 1.5rem; line-height: 1; width: 36px; height: 36px; border-radius: 50%; background: var(--espuma); color: var(--mar); display: grid; place-items: center; flex-shrink: 0; }
+.plegable.abierta .plegable-cabeza { border-bottom: 1px solid var(--linea); }
+.plegable-cuerpo { padding: 18px; }
+.fila-horario { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; margin-bottom: 10px; }
+.fila-horario input { min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--papel); }
+.fila-horario .btn { padding: 0; justify-content: center; }
+.celda-cliente .inicial { font-family: inherit; font-size: .95rem; color: var(--mar); text-shadow: none; }
+@media (max-width: 900px) {
+  .admin { grid-template-columns: minmax(0, 1fr); }
+  .admin-principal { overflow-x: clip; }
+}
+@media (max-width: 700px) {
+  /* Clientes: cada fila de la tabla pasa a ser una tarjeta */
+  .tabla-envoltura { background: transparent; border: 0; overflow: visible; }
+  .tabla thead { display: none; }
+  .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
+  .tabla tr { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .tabla td { border: 0 !important; padding: 4px 0; white-space: normal; text-align: left !important; position: static !important; background: transparent !important; }
+  .tabla td:first-child { padding-bottom: 8px; }
+  .tabla td[data-et]::before { content: attr(data-et); display: inline-block; min-width: 118px; color: var(--suave); font-size: .8rem; }
+  .tabla tr:hover td { background: transparent; }
+}
