@@ -288,6 +288,14 @@ export function confirmarSenaRecibida(turnoId: string, monto: number) {
     .then(({ error }) => { if (error) { estadoDatos.error = "No se pudo confirmar: " + error.message; void refrescarDatos(); } });
 }
 
+/** La seña no llegó: se borra la reserva sin pagar y el horario queda libre de inmediato. */
+export function senaNoLlego(turnoId: string) {
+  if (!supabase) return;
+  guardar({ ...datos, turnos: datos.turnos.filter((t) => t.id !== turnoId) });
+  void supabase.rpc("rechazar_sena", { p_id: turnoId })
+    .then(({ error }) => { if (error) estadoDatos.error = "No se pudo quitar la reserva: " + error.message; void refrescarDatos(); });
+}
+
 /** La clienta sube la foto o el PDF del comprobante de la transferencia. */
 export async function subirComprobante(turnoId: string, archivo: File): Promise<void> {
   if (!supabase) throw new ErrorReserva("No disponible.");

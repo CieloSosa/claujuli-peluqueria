@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { NEGOCIO, PROFESIONALES, SERVICIOS, profesionalPorId, servicioPorId, useConfig } from "../../lib/config";
 import { horariosLibres, minutosLaborables } from "../../lib/disponibilidad";
 import { aMin, diaSemana, fechaLarga, hoyISO, minutosAhora, precio, sumarDias } from "../../lib/fechas";
-import { bloquear, cambiarEstado, confirmarSenaRecibida, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
+import { bloquear, cambiarEstado, confirmarSenaRecibida, senaNoLlego, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
 import type { EstadoTurno, Turno } from "../../lib/tipos";
 import { activarPush, desactivarPush, estadoPush, type EstadoPush } from "../../lib/push";
 import Icono from "../../components/Icono";
@@ -40,6 +40,7 @@ export function SenasPendientes({ onVer, vacio = false }: { onVer?: (t: Turno) =
             <div className="sena-acciones">
               <button className="btn btn-principal" onClick={() => { if (confirm(`¿Te llegó la transferencia de ${precio(monto)} de ${t.cliente.nombre}? Se confirma el turno.`)) confirmarSenaRecibida(t.id, monto); }}><Icono n="check" /> Seña recibida</button>
               <a className="btn btn-linea" href={`https://wa.me/549${normalizarTel(t.cliente.telefono)}`} target="_blank" rel="noopener"><Icono n="whatsapp" /> WhatsApp</a>
+              <button className="btn btn-peligro" onClick={() => { if (confirm(`¿Confirmás que la seña de ${t.cliente.nombre} NO llegó? Se borra la reserva y el horario queda libre.`)) senaNoLlego(t.id); }}>No llegó la seña</button>
               {onVer && <button className="btn btn-linea" onClick={() => onVer(t)}>Ver turno</button>}
             </div>
           </article>
@@ -199,6 +200,7 @@ function FichaTurno({ turno, onCerrar }: { turno: Turno; onCerrar: () => void })
         <div className="ficha-acciones">
           {turno.comprobante && <button className="btn btn-linea" onClick={async () => { const u = await linkComprobante(turno.comprobante!); if (u) window.open(u, "_blank", "noopener"); else alert("No se pudo abrir el comprobante."); }}>Ver comprobante</button>}
           {turno.estado === "pendiente_pago" && <button className="btn btn-principal" onClick={() => confirmarSenaRecibida(turno.id, NEGOCIO.sena?.monto ?? 0)}><Icono n="check" /> Seña recibida</button>}
+          {turno.estado === "pendiente_pago" && <button className="btn btn-peligro" onClick={() => { if (confirm("¿Confirmás que la seña NO llegó? Se borra la reserva y el horario queda libre.")) { senaNoLlego(turno.id); onCerrar(); } }}>No llegó la seña</button>}
           {turno.estado !== "atendido" && turno.estado !== "pendiente_pago" && <button className="btn btn-principal" onClick={() => cambiarEstado(turno.id, "atendido")}><Icono n="check" /> Atendido</button>}
           {turno.estado !== "ausente" && turno.estado !== "cancelado" && <button className="btn btn-linea" onClick={() => cambiarEstado(turno.id, "ausente")}>Ausente</button>}
           {turno.estado !== "cancelado" && <button className="btn btn-peligro" onClick={() => cambiarEstado(turno.id, "cancelado")}>Cancelar</button>}
