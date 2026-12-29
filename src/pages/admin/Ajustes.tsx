@@ -367,7 +367,7 @@ function SenaAdmin({ n, set }: { n: Negocio; set: (c: Partial<Negocio>) => void 
       {sinMetodo && <p className="ayuda">Para activarla, conectá Mercado Pago o cargá el alias de transferencia.</p>}
       <label className="campo"><span>Monto de la seña ($)</span><input type="number" min={1000} step={500} value={sena.monto} onChange={(e) => cambiar({ monto: Math.max(0, Number(e.target.value)) })} /></label>
       <h4 style={{ margin: "16px 0 6px" }}>Mercado Pago (automático, con comisión)</h4>
-      <label className="campo"><span>Recargo de Mercado Pago que paga la clienta (%)</span><input type="number" min={0} max={20} step={0.1} value={sena.recargoMp ?? 0} onChange={(e) => cambiar({ recargoMp: Math.max(0, Math.min(20, Number(e.target.value))) })} /></label>
+      <CampoPorcentaje valor={sena.recargoMp ?? 0} alCambiar={(v) => cambiar({ recargoMp: v })} />
       <p className="ayuda">{(sena.recargoMp ?? 0) > 0 ? `Con Mercado Pago la clienta paga ${precio(cobroMP(sena.monto, sena.recargoMp))} (seña ${precio(sena.monto)} + ${precio(cobroMP(sena.monto, sena.recargoMp) - sena.monto)} de comisión), así a vos te llegan ${precio(sena.monto)} limpios. Por transferencia paga solo ${precio(sena.monto)}.` : "En 0, la comisión de Mercado Pago la absorbés vos. Poné el porcentaje que te cobra Mercado Pago (por ejemplo 6,6 si cobrás al instante) para que se lo sume a la clienta."}</p>
       <p className="ayuda">Estado: {mp === null ? "verificando…" : mp ? "conectado ✓" : "NO conectado (falta cargar el token en Supabase)."}</p>
       <label className="interruptor"><input type="checkbox" checked={usaMP} onChange={(e) => cambiar({ mp: e.target.checked })} /> Ofrecer pago con Mercado Pago (tarjeta o dinero en cuenta)</label>
@@ -482,5 +482,21 @@ export function SeguridadAdmin() {
         </div>
       </div>
     </div>
+  );
+}
+
+
+/** Porcentaje con coma o punto (6,6 / 6.60): se escribe como texto para que no quede un 0 adelante. */
+function CampoPorcentaje({ valor, alCambiar }: { valor: number; alCambiar: (v: number) => void }) {
+  const [txt, setTxt] = useState(valor ? String(valor).replace(".", ",") : "");
+  return (
+    <label className="campo"><span>Recargo de Mercado Pago que paga la clienta (%)</span>
+      <input inputMode="decimal" placeholder="0" value={txt} onChange={(e) => {
+        const t = e.target.value.replace(/[^0-9.,]/g, "");
+        setTxt(t);
+        const n = Number(t.replace(",", "."));
+        alCambiar(Number.isFinite(n) ? Math.max(0, Math.min(20, n)) : 0);
+      }} />
+    </label>
   );
 }
