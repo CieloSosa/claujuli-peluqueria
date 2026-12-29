@@ -150,7 +150,11 @@ export async function fotoADataURL(archivo: File, ancho = 1400): Promise<string>
 export async function subirFoto(archivo: File, ancho = 1400): Promise<string> {
   const dataUrl = await fotoADataURL(archivo, ancho);
   if (!supabase) return dataUrl;
-  const blob = await (await fetch(dataUrl)).blob();
+  // No se usa fetch(data:…) porque la política de seguridad del sitio lo bloquea ("Failed to fetch")
+  const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], { type: "image/jpeg" });
   const ruta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   const { error } = await supabase.storage.from("fotos").upload(ruta, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
   if (error) throw new Error(error.message);
