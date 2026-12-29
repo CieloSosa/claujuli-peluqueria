@@ -1,6 +1,6 @@
 // Service worker mínimo: hace que el sitio se pueda instalar como app y abra aunque no haya señal.
 // Nunca guarda datos de la base ni de pagos: solo la cáscara del sitio (páginas y archivos propios).
-const CACHE = "clau-juli-v3";
+const CACHE = "clau-juli-v4";
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/"]))); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
