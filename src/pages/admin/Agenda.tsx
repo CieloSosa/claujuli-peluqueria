@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { NEGOCIO, PROFESIONALES, SERVICIOS, profesionalPorId, servicioPorId, useConfig } from "../../lib/config";
 import { horariosLibres, minutosLaborables } from "../../lib/disponibilidad";
 import { aMin, diaSemana, fechaLarga, hoyISO, minutosAhora, precio, sumarDias } from "../../lib/fechas";
-import { bloquear, cambiarEstado, confirmarSenaRecibida, senaNoLlego, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
+import { bloquear, cambiarEstado, confirmarSenaRecibida, estadoDatos, refrescarDatos, senaNoLlego, linkComprobante, contexto, ErrorReserva, normalizarTel, quitarBloqueo, reservar, useDatos } from "../../lib/store";
 import type { EstadoTurno, Turno } from "../../lib/tipos";
 import { activarPush, desactivarPush, estadoPush, type EstadoPush } from "../../lib/push";
 import Icono from "../../components/Icono";
@@ -23,7 +23,7 @@ export function useSenasPendientes() {
 
 export function SenasPendientes({ onVer, vacio = false }: { onVer?: (t: Turno) => void; vacio?: boolean }) {
   const { lista, ahora } = useSenasPendientes();
-  if (!lista.length) return vacio ? <p className="ayuda">No hay señas por confirmar en este momento.</p> : null;
+  if (!lista.length) return vacio ? <p className="ayuda">{estadoDatos.cargado ? "No hay señas por confirmar en este momento." : "Buscando señas…"}</p> : null;
   const monto = NEGOCIO.sena?.monto ?? 0;
   return (
     <section className="senas-pendientes" aria-label="Señas por confirmar">
@@ -310,6 +310,7 @@ function NuevoBloqueo({ fecha: fechaInicial, onCerrar }: { fecha: string; onCerr
 
 /** Pantalla propia a la que lleva el aviso: solo las señas por confirmar, con el botón grande. */
 export function SenasPagina() {
+  useEffect(() => { void refrescarDatos(); }, []);
   return (
     <div className="agenda">
       <header className="admin-cabeza"><div><p className="sobretitulo">Señas</p><h1>Señas por confirmar</h1></div></header>

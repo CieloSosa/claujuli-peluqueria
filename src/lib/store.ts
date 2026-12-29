@@ -70,7 +70,7 @@ const aBloqueo = (r: any): Bloqueo => ({ id: r.id, profesionalId: r.profesional_
 
 let esAdmin = false;
 let cargando: Promise<void> | null = null;
-export const estadoDatos = { error: "" };
+export const estadoDatos = { error: "", cargado: false };
 
 export function refrescarDatos(): Promise<void> {
   if (!supabase) return Promise.resolve();
@@ -95,6 +95,7 @@ export function refrescarDatos(): Promise<void> {
       const { data: b, error: eb } = await sb.from("bloqueos").select("*");
       if (eb) throw eb;
       datos = { turnos, bloqueos: (b ?? []).map(aBloqueo) };
+      estadoDatos.cargado = true;
       estadoDatos.error = "";
       avisar();
     } catch (e) {
@@ -109,14 +110,19 @@ export function refrescarDatos(): Promise<void> {
 export function setDatosAdmin(v: boolean) {
   if (esAdmin === v) return;
   esAdmin = v;
-  if (!v) datos = { turnos: [], bloqueos: [] };
+  if (!v) { datos = { turnos: [], bloqueos: [] }; estadoDatos.cargado = false; }
   void refrescarDatos();
 }
 
 if (typeof window !== "undefined" && supabase) {
   const f = () => { if (document.visibilityState !== "hidden") void refrescarDatos(); };
   window.addEventListener("focus", f);
+  window.addEventListener("online", f);
+  window.addEventListener("pageshow", f);
+  document.addEventListener("visibilitychange", f); // al volver a la app (por ejemplo desde una notificación) se actualiza al instante
   setInterval(f, 30_000);
+  // Cuando llega un aviso push con la app abierta, el service worker le avisa a la página para que se actualice ya
+  navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.tipo === "push") void refrescarDatos(); });
 }
 
 /* ---------------- Operaciones ---------------- */
