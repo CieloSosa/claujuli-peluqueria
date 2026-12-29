@@ -36,6 +36,8 @@ export default function Inicio() {
   const CATEGORIAS = useMemo(() => ["Todos", ...Array.from(new Set(activos.map((s) => s.categoria)))], [activos]);
   const servicios = useMemo(() => activos.filter((s) => cat === "Todos" || s.categoria === cat), [activos, cat]);
   const wa = `https://wa.me/${NEGOCIO.whatsapp}`;
+  // Abre Google Maps (la app en el celular): con el link exacto del local si está cargado; si no, buscando la dirección
+  const linkMapa = NEGOCIO.linkMapa?.trim() || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(NEGOCIO.direccion)}`;
 
   return (
     <main>
@@ -161,7 +163,7 @@ export default function Inicio() {
             <p className="sobretitulo">Contacto</p>
             <h2>Te esperamos</h2>
             <div className="contacto-datos">
-              <p><Icono n="pin" /> {NEGOCIO.direccion}</p>
+              <p><Icono n="pin" /> <a href={linkMapa} target="_blank" rel="noopener">{NEGOCIO.direccion}</a></p>
               <p><Icono n="tel" /> {NEGOCIO.telefono}</p>
               {NEGOCIO.email && <p><Icono n="mail" /> {NEGOCIO.email}</p>}
             </div>
@@ -172,8 +174,11 @@ export default function Inicio() {
             <div className="hero-botones"><Link to="/reservar" className="btn btn-principal">Reservar turno <Icono n="flecha" /></Link>
             {NEGOCIO.whatsapp && <a href={wa} target="_blank" rel="noopener" className="btn btn-linea"><Icono n="whatsapp" /> Escribinos por WhatsApp</a>}</div>
           </div>
-          <iframe className="mapa aparece" title="Mapa de la zona"
+          <div className="mapa-caja aparece">
+          <iframe className="mapa" title="Mapa de la zona"
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${NEGOCIO.mapa.lng - 0.012}%2C${NEGOCIO.mapa.lat - 0.007}%2C${NEGOCIO.mapa.lng + 0.012}%2C${NEGOCIO.mapa.lat + 0.007}&layer=mapnik&marker=${NEGOCIO.mapa.lat}%2C${NEGOCIO.mapa.lng}`} loading="lazy" />
+          <a className="mapa-enlace" href={linkMapa} target="_blank" rel="noopener" aria-label="Abrir la ubicación en Google Maps"><span className="btn btn-principal"><Icono n="pin" /> Cómo llegar · Abrir en Google Maps</span></a>
+          </div>
         </div>
       </section>
 

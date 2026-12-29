@@ -709,3 +709,9 @@ h2 { font-size: clamp(2rem, 4vw, 2.9rem); }
 
 /* Franja de promo alineada con el resto del contenido */
 .aviso-demo { text-align: left; padding-left: max(16px, calc((100% - min(1180px, 92%)) / 2)); padding-right: 48px; }
+
+.mapa-caja { position: relative; border-radius: var(--radio); overflow: hidden; }
+.mapa-caja .mapa { display: block; pointer-events: none; }
+.mapa-enlace { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+.mapa-enlace .btn { box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.contacto-datos a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

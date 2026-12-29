@@ -274,6 +274,7 @@ export function NegocioAdmin() {
             <label className="campo"><span>Latitud</span><input type="number" step="any" value={n.mapa.lat} onChange={(e) => set({ mapa: { ...n.mapa, lat: Number(e.target.value) } })} /></label>
             <label className="campo"><span>Longitud</span><input type="number" step="any" value={n.mapa.lng} onChange={(e) => set({ mapa: { ...n.mapa, lng: Number(e.target.value) } })} /></label>
           </div></div>
+        <div style={{ marginTop: 12 }}><T k="linkMapa" etiqueta="Link de Google Maps del local (recomendado)" ayuda="En Google Maps: buscá el local → Compartir → Copiar link. Al tocar el mapa se abre ahí." /></div>
         <p className="ayuda" style={{ marginTop: 8 }}>Para el mapa: en Google Maps, clic derecho sobre el local → se copian latitud y longitud.</p>
       </Plegable>
       <Plegable titulo="Horarios que se muestran" resumen="Texto de días y horas">

@@ -82,6 +82,7 @@ export interface Negocio {
   instagram: string;
   facebook: string;
   mapa: { lat: number; lng: number };
+  linkMapa?: string;
   horarios: { dias: string; horas: string }[];
   avisoSinTurno: string; // ej. "Atendemos con y sin turno"
   anuncio: string; // franja superior (promos, feriados). Vacío = no se muestra
