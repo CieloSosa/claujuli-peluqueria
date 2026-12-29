@@ -160,3 +160,9 @@ export async function subirFoto(archivo: File, ancho = 1400): Promise<string> {
   if (error) throw new Error(error.message);
   return supabase.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
 }
+
+/** Lo que se cobra por Mercado Pago para que a Claudia le lleguen los $monto limpios: monto / (1 − comisión). */
+export function cobroMP(monto: number, recargoPct?: number): number {
+  const r = Number(recargoPct) || 0;
+  return r > 0 && r < 50 ? Math.ceil(monto / (1 - r / 100)) : monto;
+}

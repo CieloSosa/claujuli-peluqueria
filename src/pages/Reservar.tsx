@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { NEGOCIO, SERVICIOS, getConfig, profesionalPorId, profesionalesReservables, servicioPorId, useConfig } from "../lib/config";
+import { NEGOCIO, SERVICIOS, cobroMP, getConfig, profesionalPorId, profesionalesReservables, servicioPorId, useConfig } from "../lib/config";
 import { linkAvisoWhatsApp } from "../lib/avisos";
 import { horariosCualquiera, horariosLibres } from "../lib/disponibilidad";
 import { duracionTexto, fechaCorta, fechaLarga, hoyISO, mesCorto, nombreDiaCorto, precio, sumarDias, desdeISO } from "../lib/fechas";
@@ -76,6 +76,8 @@ export default function Reservar() {
   const [pendiente, setPendiente] = useState<Turno | null>(null);
   const sena = NEGOCIO.sena?.activa && NEGOCIO.sena.monto > 0 ? NEGOCIO.sena.monto : 0;
   const permiteMP = NEGOCIO.sena?.mp !== false;
+  const cobroMp = cobroMP(sena, NEGOCIO.sena?.recargoMp);
+  const recargoMp = cobroMp - sena;
   const permiteTransf = NEGOCIO.sena?.transferencia !== false && !!NEGOCIO.sena?.alias;
   const [metodo, setMetodo] = useState<"mp" | "transf">(NEGOCIO.sena?.mp !== false ? "mp" : "transf");
   const confirmar = async (ev: React.FormEvent) => {
@@ -216,10 +218,10 @@ export default function Reservar() {
               <p className="ayuda"><Icono n="candado" t={15} /> Usamos tus datos solo para confirmar y recordarte el turno.</p>
               {sena > 0 && (<div className="aviso-sena"><p><b>Seña de {precio(sena)}</b> para asegurar tu turno. Se descuenta del total.</p>
                 {permiteMP && permiteTransf && (<div className="metodos-pago">
-                  <label className={metodo === "mp" ? "sel" : ""}><input type="radio" name="metodo" checked={metodo === "mp"} onChange={() => setMetodo("mp")} /> <b>Mercado Pago</b><small>Tarjeta o dinero en cuenta. Se confirma al instante.</small></label>
+                  <label className={metodo === "mp" ? "sel" : ""}><input type="radio" name="metodo" checked={metodo === "mp"} onChange={() => setMetodo("mp")} /> <b>Mercado Pago</b><small>Tarjeta o dinero en cuenta. Se confirma al instante.{recargoMp > 0 ? ` Total ${precio(cobroMp)} (seña + ${precio(recargoMp)} de costo del servicio).` : ""}</small></label>
                   <label className={metodo === "transf" ? "sel" : ""}><input type="radio" name="metodo" checked={metodo === "transf"} onChange={() => setMetodo("transf")} /> <b>Transferencia</b><small>Sin costo. Te confirmamos cuando la recibimos.</small></label>
                 </div>)}</div>)}
-              <button className="btn btn-principal btn-grande btn-bloque" type="submit" disabled={enviando}>{enviando ? "Un momento…" : sena > 0 ? (metodo === "transf" && permiteTransf ? `Reservar y ver datos para transferir` : `Pagar seña de ${precio(sena)}`) : "Confirmar turno"}</button>
+              <button className="btn btn-principal btn-grande btn-bloque" type="submit" disabled={enviando}>{enviando ? "Un momento…" : sena > 0 ? (metodo === "transf" && permiteTransf ? `Reservar y ver datos para transferir` : `Pagar ${precio(cobroMp)}`) : "Confirmar turno"}</button>
             </form>
           )}
 
@@ -241,7 +243,7 @@ export default function Reservar() {
             {servicio && servicio.duracion > 0 && <div><dt>Duración</dt><dd>{duracionTexto(servicio.duracion)}</dd></div>}
           </dl>
           <div className="resumen-total"><span>Total</span><b>{servicio ? precio(servicio.precio) : "—"}</b></div>
-          {sena > 0 && <div className="resumen-total"><span>Seña ahora</span><b>{precio(sena)}</b></div>}
+          {sena > 0 && <div className="resumen-total"><span>Seña ahora</span><b>{precio(metodo === "mp" && permiteMP ? cobroMp : sena)}</b></div>}
           <p className="ayuda">{sena > 0 ? "La seña se descuenta del total. " : ""}Podés cancelar hasta 24 h antes. Tolerancia de llegada: 10 minutos.</p>
         </aside>
       </div>

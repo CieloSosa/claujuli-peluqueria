@@ -88,7 +88,7 @@ export interface Negocio {
   anticipacionMin: number;
   diasReserva: number;
   /** Seña obligatoria para reservar online (Mercado Pago). */
-  sena?: { activa: boolean; monto: number; mp?: boolean; transferencia?: boolean; alias?: string; titular?: string };
+  sena?: { activa: boolean; monto: number; recargoMp?: number; mp?: boolean; transferencia?: boolean; alias?: string; titular?: string };
   fotos: { hero: string; nosotros: string; galeria: string[] };
 }
 

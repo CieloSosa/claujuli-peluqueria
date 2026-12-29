@@ -43,13 +43,16 @@ async function crear(turnoId: string, volver: string) {
   const sena = cfg.negocio?.sena;
   const monto = Math.round(Number(sena?.monto));
   if (!sena?.activa || !(monto > 0)) return json({ error: "La seña no está activa." }, 409);
+  // Si hay recargo, la clienta paga la comisión de Mercado Pago y a Claudia le llegan los $monto limpios.
+  const recargo = Number(sena?.recargoMp) || 0;
+  const cobrado = recargo > 0 && recargo < 50 ? Math.ceil(monto / (1 - recargo / 100)) : monto;
   const serv = (cfg.servicios ?? []).find((s: { id: string }) => s.id === t.servicio_id);
 
   const volverA = (extra: string) => `${base.origin}${base.pathname}#/turno-listo?id=${t.id}${extra}`;
   const r = await mp("/checkout/preferences", {
     method: "POST",
     body: JSON.stringify({
-      items: [{ id: t.codigo, title: `Seña de reserva · ${serv?.nombre ?? "Turno"} (${t.fecha} ${t.inicio} h)`, quantity: 1, currency_id: "ARS", unit_price: monto }],
+      items: [{ id: t.codigo, title: `Seña de reserva · ${serv?.nombre ?? "Turno"} (${t.fecha} ${t.inicio} h)`, quantity: 1, currency_id: "ARS", unit_price: cobrado }],
       external_reference: t.id,
       notification_url: `${FN}?source=mp`,
       back_urls: { success: volverA(""), pending: volverA(""), failure: volverA("&pago=fallo") },
@@ -63,7 +66,7 @@ async function crear(turnoId: string, volver: string) {
   });
   const pref = await r.json().catch(() => ({}));
   if (!r.ok || !pref.init_point) { console.error("MP preferencia", r.status, JSON.stringify(pref).slice(0, 300)); return json({ error: "Mercado Pago no respondió. Probá de nuevo en un momento." }, 502); }
-  await sb.from("turnos").update({ pago: { monto, preferencia: pref.id } }).eq("id", t.id);
+  await sb.from("turnos").update({ pago: { monto, cobrado, preferencia: pref.id } }).eq("id", t.id);
   return json({ url: pref.init_point });
 }
 
@@ -86,7 +89,8 @@ async function webhook(paymentId: string) {
   const { data: t } = await sb.from("turnos").select("*").eq("id", p.external_reference).maybeSingle();
   if (!t || t.pago?.aprobado_en) return json({ ok: true }); // ya procesado
   const esperado = Number(t.pago?.monto ?? 0);
-  if (!(esperado > 0) || Number(p.transaction_amount) < esperado) { console.error("Monto inesperado", paymentId); return json({ ok: true }); }
+  const cobradoEsperado = Number(t.pago?.cobrado ?? esperado);
+  if (!(esperado > 0) || Number(p.transaction_amount) < cobradoEsperado) { console.error("Monto inesperado", paymentId); return json({ ok: true }); }
 
   const pago = { ...(t.pago ?? {}), payment_id: String(p.id), aprobado_en: new Date().toISOString(), monto: esperado };
   if (t.estado === "confirmado" || (t.estado !== "atendido" && t.estado !== "ausente" && t.estado !== "cancelado" && !(await hayConflicto(t)))) {
