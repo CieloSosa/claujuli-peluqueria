@@ -149,7 +149,7 @@ export default function Agenda() {
                   </button>
                 ))}
                 {visibles.filter((t) => t.profesionalId === p.id).map((t) => {
-                  const s = servicioPorId(t.servicioId)!;
+                  const s = servicioPorId(t.servicioId);
                   const alto = (aMin(t.fin) - aMin(t.inicio)) * PX;
                   return (
                     <button key={t.id} className={`cal-turno est-${t.estado} ${sel?.id === t.id ? "activo" : ""}`}
@@ -157,7 +157,7 @@ export default function Agenda() {
                       {t.estado === "pendiente_pago" && <span className="cal-sena pendiente">Seña por confirmar</span>}
                       {t.estado !== "pendiente_pago" && t.senaPagada ? <span className="cal-sena pagada">Seña ✓</span> : null}
                       <b>{t.inicio} · {t.cliente.nombre}</b>
-                      {alto > 40 && <small>{s.nombre}</small>}
+                      {alto > 40 && <small>{s?.nombre ?? "Turno"}</small>}
                       {t.estado !== "confirmado" && alto > 58 && <em>{ETIQUETA[t.estado]}</em>}
                     </button>
                   );
@@ -177,7 +177,8 @@ export default function Agenda() {
 }
 
 function FichaTurno({ turno, onCerrar }: { turno: Turno; onCerrar: () => void }) {
-  const s = servicioPorId(turno.servicioId)!, p = profesionalPorId(turno.profesionalId)!;
+  const sv = servicioPorId(turno.servicioId), pr = profesionalPorId(turno.profesionalId);
+  const s = sv ?? { nombre: "Turno", precio: 0 }, p = pr ?? { nombre: "Profesional" };
   const tel = normalizarTel(turno.cliente.telefono);
   const recordatorio = `Hola ${turno.cliente.nombre.split(" ")[0]}! Te recordamos tu turno de ${s.nombre} con ${p.nombre.split(" ")[0]} el ${fechaLarga(turno.fecha)} a las ${turno.inicio} h. ¡Te esperamos!`;
   return (
